@@ -1,0 +1,102 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Playfair Display", ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Custom theme enhancements for the digital museum kiosk */
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-dash {
+  stroke-dasharray: 8, 8;
+  animation: dash 2.5s linear infinite;
+}
+
+/* Custom premium scrollbar for lists */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 99px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.2);
+  border-radius: 99px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.5);
+}
+
+/* Custom Leaflet Tooltip & Map Styling Overrides */
+.custom-leaflet-tooltip-wrapper {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.custom-leaflet-tooltip-wrapper::before {
+  display: none !important;
+}
+
+:root {
+  --map-bg: #000d1a;
+}
+:root.light {
+  --map-bg: #f5f3eb;
+}
+:root.dark {
+  --map-bg: #000d1a;
+}
+
+.leaflet-container {
+  font-family: "Inter", sans-serif !important;
+  background-color: var(--map-bg) !important;
+  transition: background-color 0.3s ease;
+}
+
+/* Hide leaflet default marker shadows or container outlines */
+.custom-map-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Accessibility root font scaling for children & elderly users */
+:root {
+  transition: font-size 0.25s ease;
+}
+
+:root.font-size-normal {
+  font-size: 100%; /* 16px default */
+}
+
+:root.font-size-large {
+  font-size: 114%; /* ~18px base - ideal for elder eye comfort */
+}
+
+:root.font-size-extra-large {
+  font-size: 128%; /* ~20.5px base - ideal for elderly with weak eyesight & children */
+}
+
