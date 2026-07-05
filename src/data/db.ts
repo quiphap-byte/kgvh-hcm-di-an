@@ -66,10 +66,7 @@ export function initializeDB() {
     localStorage.setItem(KEY_MILESTONES, JSON.stringify(initialMilestones));
   } else {
     try {
-      const parsed = JSON.parse(storedMilestones);
-      if (Array.isArray(parsed) && parsed.length < initialMilestones.length) {
-        localStorage.setItem(KEY_MILESTONES, JSON.stringify(initialMilestones));
-      }
+      JSON.parse(storedMilestones);
     } catch (e) {
       localStorage.setItem(KEY_MILESTONES, JSON.stringify(initialMilestones));
     }
@@ -81,8 +78,7 @@ export function initializeDB() {
   } else {
     try {
       const parsed = JSON.parse(storedWorks);
-      const hasStbookLinks = Array.isArray(parsed) && parsed.some(w => w.stbookLink);
-      if (!hasStbookLinks) {
+      if (!Array.isArray(parsed)) {
         localStorage.setItem(KEY_WORKS, JSON.stringify(initialWorks));
       }
     } catch (e) {
@@ -96,8 +92,7 @@ export function initializeDB() {
   } else {
     try {
       const parsed = JSON.parse(storedEvents);
-      const isMissingImages = Array.isArray(parsed) && parsed.length > 0 && !parsed[0].imageUrl;
-      if (isMissingImages || (Array.isArray(parsed) && parsed.length < 50)) {
+      if (!Array.isArray(parsed)) {
         localStorage.setItem(KEY_EVENTS, JSON.stringify(initialDailyEvents));
       }
     } catch (e) {
