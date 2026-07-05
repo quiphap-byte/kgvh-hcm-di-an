@@ -264,9 +264,6 @@ export default function DailyEventPage() {
                     <h4 className="text-xs sm:text-sm font-black text-[#C41E3A] leading-snug">
                       {activeEvent.imageCaption || "Chân dung Chủ tịch Hồ Chí Minh vĩ đại - Vị cha già kính yêu của dân tộc"}
                     </h4>
-                    <p className={`text-[10px] sm:text-[11px] mt-1.5 italic ${isLight ? 'text-slate-400' : 'text-white/40'}`}>
-                      Lời dạy của Chủ tịch Hồ Chí Minh
-                    </p>
                   </div>
                 </div>
 
@@ -276,12 +273,6 @@ export default function DailyEventPage() {
                   {/* Header metadata row */}
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1 flex-1">
-                      <span className="text-[#C41E3A] text-[10px] font-black tracking-widest uppercase block">
-                        {isFallbackRandom 
-                          ? `GỢI Ý NGẪU NHIÊN CHO NGÀY ${selectedDay}/${selectedMonth} (Sự kiện gốc: Ngày ${activeEvent.day}/${activeEvent.month})`
-                          : `KỶ NIỆM NGÀY: ${selectedDay} THÁNG ${selectedMonth}`
-                        }
-                      </span>
                       <h2 className={`font-serif font-black text-xl sm:text-2xl lg:text-3xl tracking-tight leading-tight ${
                         isLight ? 'text-[#002447]' : 'text-white'
                       }`}>
@@ -306,7 +297,7 @@ export default function DailyEventPage() {
                   {/* Narrative details block */}
                   <div className="space-y-3">
                     <span className="text-[#C41E3A] text-[10px] font-black tracking-widest block uppercase">
-                      CHI TIẾT SỰ KIỆN LỰCH SỬ
+                      CHI TIẾT SỰ KIỆN LỊCH SỬ
                     </span>
 
                     <div className={`border rounded-2xl p-5 shadow-inner transition-all ${
