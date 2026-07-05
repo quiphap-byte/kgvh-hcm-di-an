@@ -236,14 +236,14 @@ export default function DailyEventPage() {
                 
                 {/* Left Side within Display Card: Photo Column (5 cols) */}
                 <div className="md:col-span-5 flex flex-col items-center w-full">
-                  <div className={`relative rounded-[2rem] overflow-hidden border transition-all duration-500 w-full aspect-[4/5] shadow-lg flex items-center justify-center ${
+                  <div className={`relative rounded-[2rem] overflow-hidden border transition-all duration-500 w-full h-auto min-h-[220px] shadow-lg flex items-center justify-center ${
                     isLight ? 'bg-stone-100 border-amber-500/15' : 'bg-slate-950 border border-white/5'
                   }`}>
                     <img
                       src={activeEvent.imageUrl || "https://upload.wikimedia.org/wikipedia/commons/5/55/Ho_Chi_Minh_portrait_1950s.jpg"}
                       alt={activeEvent.imageCaption || activeEvent.title}
                       referrerPolicy="no-referrer"
-                      className="max-w-full max-h-full object-contain transition-all duration-700"
+                      className="w-full h-auto max-h-[320px] sm:max-h-[420px] object-contain transition-all duration-700"
                     />
                     
                     {/* Badge Overlay */}

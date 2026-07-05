@@ -61,15 +61,6 @@ let isRealtimeSyncActive = false;
 
 // Initialize data if not present, and synchronize with Firebase Firestore
 export function initializeDB() {
-  // Thực hiện xóa sạch dữ liệu sự kiện một lần duy nhất theo yêu cầu của người dùng để họ tự thêm thủ công
-  if (localStorage.getItem('hcm_events_cleared_v1') !== 'true') {
-    localStorage.setItem(KEY_EVENTS, JSON.stringify([]));
-    setDoc(doc(db, 'hcm_data', 'events'), { list: [] }).catch(err => {
-      console.error('Lỗi khi xóa tài liệu sự kiện trên Firestore:', err);
-    });
-    localStorage.setItem('hcm_events_cleared_v1', 'true');
-  }
-
   const storedMilestones = localStorage.getItem(KEY_MILESTONES);
   if (!storedMilestones) {
     localStorage.setItem(KEY_MILESTONES, JSON.stringify(initialMilestones));
