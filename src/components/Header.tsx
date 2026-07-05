@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { NavLink } from 'react-router-dom';
-import { Menu, X, Landmark, Compass, BookOpen, Calendar, ShieldAlert, Video, Image } from 'lucide-react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { Menu, X, Landmark, Compass, BookOpen, Calendar, ShieldAlert, Video, Image, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import ThemeToggle from './ThemeToggle';
@@ -12,9 +12,18 @@ import AccessibilityControl from './AccessibilityControl';
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const { theme } = useTheme();
+  const location = useLocation();
 
-  const navItems = [
+  const mainNavItems = [
+    { to: '/', label: 'Trang chủ', icon: Landmark },
+    { to: '/journey', label: 'Hành trình 30 năm', icon: Compass },
+    { to: '/works', label: 'Tác phẩm tiêu biểu', icon: BookOpen },
+    { to: '/events', label: 'Sự kiện & Câu nói', icon: Calendar },
+  ];
+
+  const mobileNavItems = [
     { to: '/', label: 'Trang chủ', icon: Landmark },
     { to: '/journey', label: 'Hành trình 30 năm', icon: Compass },
     { to: '/works', label: 'Tác phẩm tiêu biểu', icon: BookOpen },
@@ -25,6 +34,7 @@ export default function Header() {
   ];
 
   const isLight = theme === 'light';
+  const isLibraryActive = location.pathname === '/videos' || location.pathname === '/gallery';
 
   return (
     <header className={`relative z-50 border-b transition-all duration-300 ${
@@ -54,29 +64,21 @@ export default function Header() {
 
           {/* Desktop Nav */}
           <nav className="hidden lg:flex items-center gap-1.5">
-            {navItems.map((item) => {
+            {mainNavItems.map((item) => {
               const Icon = item.icon;
               return (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   className={({ isActive }) =>
-                    `flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
+                    `flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
                       isActive
-                        ? item.isAdmin 
-                          ? isLight
-                            ? 'bg-red-50 text-red-600 border border-red-200'
-                            : 'bg-red-950/50 text-[#C41E3A] border border-[#C41E3A]/40'
-                          : isLight
-                            ? 'bg-[#D4AF37]/20 text-[#9E1B32] border border-[#D4AF37]/60 shadow-sm'
-                            : 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/40'
-                        : item.isAdmin
-                          ? isLight
-                            ? 'text-slate-600 hover:text-red-600 hover:bg-red-50'
-                            : 'text-white/60 hover:text-red-400 hover:bg-red-950/20'
-                          : isLight
-                            ? 'text-slate-700 hover:text-[#C41E3A] hover:bg-slate-100'
-                            : 'text-white/80 hover:text-[#D4AF37] hover:bg-white/5'
+                        ? isLight
+                          ? 'bg-[#D4AF37]/20 text-[#9E1B32] border border-[#D4AF37]/60 shadow-sm'
+                          : 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/40'
+                        : isLight
+                          ? 'text-slate-700 hover:text-[#C41E3A] hover:bg-slate-100'
+                          : 'text-white/80 hover:text-[#D4AF37] hover:bg-white/5'
                     }`
                   }
                 >
@@ -86,10 +88,95 @@ export default function Header() {
               );
             })}
 
-            {/* Accessibility & Theme Controls */}
+            {/* Dropdown for Thư viện (Videos & Gallery) */}
+            <div 
+              className="relative group"
+              onMouseEnter={() => setIsDropdownOpen(true)}
+              onMouseLeave={() => setIsDropdownOpen(false)}
+            >
+              <button
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                  isLibraryActive
+                    ? isLight
+                      ? 'bg-[#D4AF37]/20 text-[#9E1B32] border border-[#D4AF37]/60 shadow-sm'
+                      : 'bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/40'
+                    : isLight
+                      ? 'text-slate-700 hover:text-[#C41E3A] hover:bg-slate-100'
+                      : 'text-white/80 hover:text-[#D4AF37] hover:bg-white/5'
+                }`}
+              >
+                <Video size={14} />
+                <span>Thư viện</span>
+                <ChevronDown size={12} className="opacity-60 group-hover:rotate-180 transition-transform duration-300" />
+              </button>
+              
+              {/* Dropdown Menu Panel */}
+              <div className={`absolute top-full left-0 mt-1 w-48 rounded-2xl border p-2 shadow-xl transition-all duration-300 scale-95 opacity-0 pointer-events-none group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto ${
+                isLight 
+                  ? 'bg-white border-[#D4AF37]/30 text-slate-800' 
+                  : 'bg-[#001c38] border-white/10 text-white'
+              }`}>
+                <NavLink
+                  to="/videos"
+                  className={({ isActive }) =>
+                    `flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
+                      isActive
+                        ? isLight
+                          ? 'bg-[#D4AF37]/20 text-[#9E1B32]'
+                          : 'bg-[#D4AF37]/15 text-[#D4AF37]'
+                        : isLight
+                          ? 'text-slate-700 hover:bg-[#C41E3A]/5 hover:text-[#C41E3A]'
+                          : 'text-white/80 hover:bg-white/5 hover:text-[#D4AF37]'
+                    }`
+                  }
+                >
+                  <Video size={14} />
+                  <span>Thư viện Video</span>
+                </NavLink>
+                
+                <NavLink
+                  to="/gallery"
+                  className={({ isActive }) =>
+                    `flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 mt-1 ${
+                      isActive
+                        ? isLight
+                          ? 'bg-[#D4AF37]/20 text-[#9E1B32]'
+                          : 'bg-[#D4AF37]/15 text-[#D4AF37]'
+                        : isLight
+                          ? 'text-slate-700 hover:bg-[#C41E3A]/5 hover:text-[#C41E3A]'
+                          : 'text-white/80 hover:bg-white/5 hover:text-[#D4AF37]'
+                    }`
+                  }
+                >
+                  <Image size={14} />
+                  <span>Thư viện Ảnh</span>
+                </NavLink>
+              </div>
+            </div>
+
+            {/* Accessibility & Theme Controls + Admin Link */}
             <div className="ml-2 pl-2 border-l border-slate-200 dark:border-white/10 flex items-center gap-2">
               <AccessibilityControl />
               <ThemeToggle />
+
+              {/* Unique styled Admin button on the right */}
+              <NavLink
+                to="/admin"
+                className={({ isActive }) =>
+                  `flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 border ${
+                    isActive
+                      ? isLight
+                        ? 'bg-red-50 text-[#C41E3A] border-red-300 shadow-sm'
+                        : 'bg-red-950/50 text-[#C41E3A] border-[#C41E3A]/40'
+                      : isLight
+                        ? 'text-red-600 bg-red-50/50 hover:bg-red-50 border-red-100 hover:border-red-200'
+                        : 'text-red-400 bg-red-950/20 hover:bg-red-950/40 border-red-900/30 hover:border-[#C41E3A]/30'
+                  }`
+                }
+              >
+                <ShieldAlert size={14} />
+                <span>Trang Admin</span>
+              </NavLink>
             </div>
           </nav>
 
@@ -119,7 +206,7 @@ export default function Header() {
             ? 'bg-white border-[#D4AF37]/30 text-slate-800' 
             : 'bg-[#001529] border-[#D4AF37]/20 text-white'
         }`}>
-          {navItems.map((item) => {
+          {mobileNavItems.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink

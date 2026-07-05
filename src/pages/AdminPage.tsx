@@ -280,7 +280,8 @@ export default function AdminPage() {
 
   // CRUD Works
   const handleAddWork = () => {
-    if (!workForm.title || !workForm.year || !workForm.category || !workForm.mainContent) {
+    const finalCategory = workForm.category || 'Chính luận';
+    if (!workForm.title || !workForm.year || !finalCategory || !workForm.mainContent) {
       alert("Vui lòng điền đủ Tên tác phẩm, Năm sáng tác, Thể loại và Nội dung chính.");
       return;
     }
@@ -288,7 +289,7 @@ export default function AdminPage() {
       id: `w_custom_${Date.now()}`,
       title: workForm.title,
       year: workForm.year,
-      category: workForm.category as any,
+      category: finalCategory as any,
       shortDescription: workForm.shortDescription || "Đang cập nhật tóm tắt ngắn...",
       context: workForm.context || "Đang cập nhật bối cảnh ra đời...",
       mainContent: workForm.mainContent,
@@ -991,7 +992,7 @@ export default function AdminPage() {
               </div>
               {!isAddingNew && !editingId && (
                 <button
-                  onClick={() => { setIsAddingNew(true); setWorkForm({}); }}
+                  onClick={() => { setIsAddingNew(true); setWorkForm({ category: 'Chính luận' }); }}
                   className={`px-4 py-2 font-black rounded-xl text-xs uppercase tracking-wider flex items-center gap-1 cursor-pointer shadow-md ${
                     isLight ? 'bg-[#C41E3A] hover:bg-[#9E1B32] text-white' : 'bg-[#D4AF37] text-[#001529]'
                   }`}
