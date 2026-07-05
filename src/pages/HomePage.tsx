@@ -383,19 +383,33 @@ export default function HomePage() {
         {/* Expanded Single Panel Event Display */}
         <div className="w-full">
           {(() => {
-            const fallbackPhoto = RANDOM_PHOTOS[(selectedDay + selectedMonth) % RANDOM_PHOTOS.length];
-            const fallbackQuote = RANDOM_QUOTES[(selectedDay * selectedMonth) % RANDOM_QUOTES.length];
-            const displayEvent = currentEvent || {
-              id: `placeholder-${selectedDay}-${selectedMonth}`,
-              day: selectedDay,
-              month: selectedMonth,
-              title: `Lời dạy của Chủ tịch Hồ Chí Minh`,
-              event: `Ngày ${selectedDay} tháng ${selectedMonth} trong cuộc hành trình cách mạng vĩ đại của đất nước. Từng mốc thời gian trôi qua, những lời dạy và tư tưởng của Chủ tịch Hồ Chí Minh vẫn giữ nguyên giá trị lý luận và thực tiễn sâu sắc, là ngọn đuốc soi đường cho các thế hệ trẻ noi theo và rèn luyện bản lĩnh chính trị.`,
-              quote: fallbackQuote,
-              imageUrl: fallbackPhoto.url,
-              imageCaption: fallbackPhoto.caption,
-              reflection: `Tư tưởng "${fallbackQuote}" nhắc nhở chúng ta về trách nhiệm của bản thân đối với gia đình, cộng đồng và xã hội, luôn đặt lợi ích chung lên trên hết.`
+            const getDisplayEvent = () => {
+              if (currentEvent) {
+                return { event: currentEvent, isFallback: false };
+              }
+              if (eventsList.length > 0) {
+                const pseudoRandomIndex = (selectedDay * 7 + selectedMonth * 13) % eventsList.length;
+                return { event: eventsList[pseudoRandomIndex], isFallback: true };
+              }
+              const fallbackPhoto = RANDOM_PHOTOS[(selectedDay + selectedMonth) % RANDOM_PHOTOS.length];
+              const fallbackQuote = RANDOM_QUOTES[(selectedDay * selectedMonth) % RANDOM_QUOTES.length];
+              return {
+                event: {
+                  id: `placeholder-${selectedDay}-${selectedMonth}`,
+                  day: selectedDay,
+                  month: selectedMonth,
+                  title: `Lời dạy của Chủ tịch Hồ Chí Minh`,
+                  event: `Ngày ${selectedDay} tháng ${selectedMonth} trong cuộc hành trình cách mạng vĩ đại của đất nước. Từng mốc thời gian trôi qua, những lời dạy và tư tưởng của Chủ tịch Hồ Chí Minh vẫn giữ nguyên giá trị lý luận và thực tiễn sâu sắc, là ngọn đuốc soi đường cho các thế hệ trẻ noi theo và rèn luyện bản lĩnh chính trị.`,
+                  quote: fallbackQuote,
+                  imageUrl: fallbackPhoto.url,
+                  imageCaption: fallbackPhoto.caption,
+                  reflection: ""
+                },
+                isFallback: true
+              };
             };
+
+            const { event: displayEvent, isFallback: isFallbackRandom } = getDisplayEvent();
 
             return (
               <div className={`border rounded-[2.5rem] p-6 sm:p-8 lg:p-10 shadow-xl transition-all ${
@@ -408,20 +422,25 @@ export default function HomePage() {
                   
                   {/* Left Column: Event Image (5 cols) */}
                   <div className="lg:col-span-5 flex flex-col items-center w-full">
-                    <div className={`relative rounded-[2rem] overflow-hidden border transition-all duration-500 w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-none aspect-[4/5] shadow-lg ${
-                      isLight ? 'bg-stone-50 border-amber-500/15' : 'bg-[#001020] border border-[#D4AF37]/20'
+                    <div className={`relative rounded-[2rem] overflow-hidden border transition-all duration-500 w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-none h-auto min-h-[220px] shadow-lg flex items-center justify-center ${
+                      isLight ? 'bg-stone-100 border-amber-500/15' : 'bg-slate-950 border border-white/5'
                     }`}>
                       <img
                         src={displayEvent.imageUrl || currentPhoto.url}
                         alt={displayEvent.imageCaption || currentPhoto.caption}
                         referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover transition-all duration-700"
+                        className="w-full h-auto max-h-[320px] sm:max-h-[420px] object-contain transition-all duration-700"
                       />
                       {/* Top-left Overlay Badge */}
-                      <div className="absolute top-4 left-4 z-10">
+                      <div className="absolute top-4 left-4 z-10 flex flex-col gap-1.5 items-start">
                         <span className="bg-[#C41E3A] text-white text-[9px] font-black px-3.5 py-1.5 rounded-full tracking-wider shadow-md uppercase">
                           Ảnh tư liệu lịch sử
                         </span>
+                        {isFallbackRandom && (
+                          <span className="bg-amber-500 text-slate-900 text-[9px] font-black px-3 py-1.5 rounded-lg tracking-wider shadow-md uppercase animate-pulse">
+                            Gợi ý ngẫu nhiên
+                          </span>
+                        )}
                       </div>
                     </div>
                     
@@ -435,7 +454,7 @@ export default function HomePage() {
                       </p>
                     </div>
                   </div>
-
+ 
                   {/* Right Column: Historical details, quote, reflection (7 cols) */}
                   <div className="lg:col-span-7 space-y-5">
                     <div>
@@ -443,7 +462,10 @@ export default function HomePage() {
                       <div className="flex items-start justify-between gap-4">
                         <div className="space-y-1 flex-1">
                           <span className="text-[#C41E3A] text-[10px] font-black tracking-widest uppercase block">
-                            KỶ NIỆM NGÀY: {selectedDay} THÁNG {selectedMonth}
+                            {isFallbackRandom 
+                              ? `GỢI Ý NGẪU NHIÊN CHO NGÀY ${selectedDay}/${selectedMonth} (Sự kiện gốc: Ngày ${displayEvent.day}/${displayEvent.month})`
+                              : `KỶ NIỆM NGÀY: ${selectedDay} THÁNG {selectedMonth}`
+                            }
                           </span>
                           <h3 className={`font-serif font-black text-xl sm:text-2xl lg:text-3xl tracking-tight leading-tight ${
                             isLight ? 'text-[#002447]' : 'text-white'
@@ -451,26 +473,26 @@ export default function HomePage() {
                             {displayEvent.title}
                           </h3>
                         </div>
-
+ 
                         {/* Beautiful Red Calendar Badge on the right */}
                         <div className="bg-[#C41E3A] text-white py-2.5 px-3 rounded-[1.25rem] shadow-md w-14 sm:w-16 text-center flex flex-col justify-center items-center flex-shrink-0 relative border-b-4 border-[#851224] hover:scale-105 transition-transform">
                           <span className="text-xl sm:text-2xl font-sans font-black tracking-tight leading-none">
-                            {selectedDay}
+                            {isFallbackRandom ? displayEvent.day : selectedDay}
                           </span>
                           <span className="text-[7px] tracking-wider uppercase font-black opacity-90 block mt-1 leading-none whitespace-nowrap">
-                            THÁNG {selectedMonth}
+                            THÁNG {isFallbackRandom ? displayEvent.month : selectedMonth}
                           </span>
                         </div>
                       </div>
-
+ 
                       {/* Thin dashed divider line */}
                       <div className="border-b border-dotted border-stone-200 dark:border-white/10 my-4 sm:my-5"></div>
-
+ 
                       {/* "CHI TIẾT SỰ KIỆN LỊCH SỬ" label */}
                       <span className="text-[#C41E3A] text-[10px] font-black tracking-widest block uppercase mb-3">
                         CHI TIẾT SỰ KIỆN LỊCH SỬ
                       </span>
-
+ 
                       {/* Narration Description inside clean box */}
                       <div className={`border rounded-2xl p-5 shadow-sm transition-all mb-4 ${
                         isLight ? 'bg-white border-stone-200 text-slate-800 shadow-sm' : 'bg-white/5 border-white/5 text-white/90'
@@ -479,7 +501,7 @@ export default function HomePage() {
                           {displayEvent.event}
                         </p>
                       </div>
-
+ 
                       {/* Bác's Outstanding Quote Callout if exists */}
                       {displayEvent.quote && (
                         <div className="p-5 rounded-2xl border relative overflow-hidden transition-all bg-[#FFFDF5] border-amber-500/25 shadow-sm mb-4">
@@ -491,20 +513,6 @@ export default function HomePage() {
                           </p>
                           <p className="text-[9px] text-right mt-2.5 font-black tracking-widest uppercase text-slate-500">
                             — CHỦ TỊCH HỒ CHÍ MINH
-                          </p>
-                        </div>
-                      )}
-
-                      {/* Suggested Reflection with Red border-l */}
-                      {displayEvent.reflection && (
-                        <div className="border-l-4 border-[#C41E3A] pl-3.5 space-y-1.5 mt-2">
-                          <span className="text-[10px] uppercase font-black tracking-widest block text-[#C41E3A]">
-                            GỢI Ý SUY NGẪM CHO TUỔI TRẺ
-                          </span>
-                          <p className={`text-xs sm:text-sm italic leading-relaxed text-justify ${
-                            isLight ? 'text-slate-700 font-medium' : 'text-white/70'
-                          }`}>
-                            {displayEvent.reflection}
                           </p>
                         </div>
                       )}

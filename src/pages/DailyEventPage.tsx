@@ -333,20 +333,6 @@ export default function DailyEventPage() {
                     </div>
                   )}
 
-                  {/* Lesson reflection with vertical red bar */}
-                  {activeEvent.reflection && (
-                    <div className="border-l-4 border-[#C41E3A] pl-3.5 space-y-1.5 mt-2">
-                      <span className="text-[10px] uppercase font-black tracking-widest block text-[#C41E3A]">
-                        BÀI HỌC SUY NGẪM CHO MỖI CHÚNG TA
-                      </span>
-                      <p className={`text-xs sm:text-sm italic leading-relaxed text-justify ${
-                        isLight ? 'text-slate-700 font-medium' : 'text-white/75'
-                      }`}>
-                        {activeEvent.reflection}
-                      </p>
-                    </div>
-                  )}
-
                 </div>
 
               </div>
