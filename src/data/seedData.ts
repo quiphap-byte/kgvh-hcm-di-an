@@ -347,6 +347,7 @@ function mapRowToDailyEvent(row: string[]): DailyEvent {
     title,
     event: eventText,
     quote: quote || undefined,
+    year: year || undefined,
     reflection,
     imageUrl: imgData.url,
     imageCaption: imgData.caption,
@@ -354,7 +355,7 @@ function mapRowToDailyEvent(row: string[]): DailyEvent {
   };
 }
 
-export const initialDailyEvents: DailyEvent[] = [];
+export const initialDailyEvents: DailyEvent[] = parseEventsCSV(csvRawEvents).map(mapRowToDailyEvent);
 
 export const initialQuizzes: QuizQuestion[] = [
   // Journey Category Quizzes

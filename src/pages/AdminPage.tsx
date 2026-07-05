@@ -341,6 +341,7 @@ export default function AdminPage() {
       id: `e_custom_${Date.now()}`,
       day: Number(eventForm.day),
       month: Number(eventForm.month),
+      year: eventForm.year || "",
       title: eventForm.title,
       event: eventForm.event,
       quote: eventForm.quote || "",
@@ -1299,7 +1300,7 @@ export default function AdminPage() {
                   {editingId ? "Cập nhật sự kiện" : "Thêm sự kiện mới"}
                 </h4>
 
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
                   <div>
                     <label className={`block text-xs mb-1 ${isLight ? 'text-slate-600' : 'text-white/60'}`}>Ngày (Ví dụ: 19)</label>
                     <input
@@ -1317,6 +1318,18 @@ export default function AdminPage() {
                       type="number"
                       value={eventForm.month || ''}
                       onChange={(e) => setEventForm({ ...eventForm, month: Number(e.target.value) })}
+                      className={`w-full border rounded-xl py-2 px-3 text-sm outline-none ${
+                        isLight ? 'bg-stone-50 border-stone-200 text-slate-800 focus:bg-white focus:border-[#C41E3A]' : 'bg-[#001020] border-white/10 text-white'
+                      }`}
+                    />
+                  </div>
+                  <div>
+                    <label className={`block text-xs mb-1 ${isLight ? 'text-slate-600' : 'text-white/60'}`}>Năm (Ví dụ: 1945)</label>
+                    <input
+                      type="text"
+                      placeholder="Có thể bỏ trống"
+                      value={eventForm.year || ''}
+                      onChange={(e) => setEventForm({ ...eventForm, year: e.target.value })}
                       className={`w-full border rounded-xl py-2 px-3 text-sm outline-none ${
                         isLight ? 'bg-stone-50 border-stone-200 text-slate-800 focus:bg-white focus:border-[#C41E3A]' : 'bg-[#001020] border-white/10 text-white'
                       }`}
@@ -1479,7 +1492,14 @@ export default function AdminPage() {
                           <tr key={e.id} className={`border-b transition-colors ${
                             isLight ? 'border-stone-100 hover:bg-stone-50/50' : 'border-white/5 hover:bg-white/5'
                           }`}>
-                            <td className={`p-4 font-black ${isLight ? 'text-[#C41E3A]' : 'text-[#D4AF37]'}`}>Ngày {e.day}/{e.month}</td>
+                            <td className={`p-4 font-black ${isLight ? 'text-[#C41E3A]' : 'text-[#D4AF37]'}`}>
+                              Ngày {e.day}/{e.month}
+                              {e.year && (
+                                <div className="text-[10px] font-bold text-stone-500 dark:text-white/40 mt-0.5">
+                                  Năm {e.year}
+                                </div>
+                              )}
+                            </td>
                             <td className={`p-4 font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{e.title}</td>
                             <td className={`p-4 italic max-w-xs truncate ${isLight ? 'text-slate-600' : 'text-yellow-100/70'}`}>{e.quote || 'Không có'}</td>
                             <td className={`p-4 max-w-xs truncate ${isLight ? 'text-slate-500 font-medium' : 'text-white/50'}`}>{e.event}</td>

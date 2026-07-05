@@ -59,6 +59,7 @@ export interface DailyEvent {
   title: string;
   event: string;
   quote?: string;
+  year?: string;
   reflection?: string;
   kioskAudio?: string;
   summary?: string;

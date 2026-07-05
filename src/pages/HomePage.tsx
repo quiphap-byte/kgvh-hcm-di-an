@@ -19,12 +19,14 @@ import {
   ChevronRight, 
   Sparkles,
   Clock,
-  RefreshCw
+  RefreshCw,
+  Download
 } from 'lucide-react';
 import { getDailyEvents, getBadges, getScores } from '../data/db';
 import { DailyEvent, Badge } from '../types';
 import ShareButtons, { DisclaimerWidget } from '../components/ShareButtons';
 import BadgeCard from '../components/BadgeCard';
+import QuoteCardGenerator from '../components/QuoteCardGenerator';
 import { useTheme } from '../context/ThemeContext';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -85,6 +87,7 @@ export default function HomePage() {
   const [scores, setScores] = useState<any[]>([]);
   
   const [copied, setCopied] = useState(false);
+  const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
 
   // Tick the clock every second
   useEffect(() => {
@@ -533,6 +536,20 @@ export default function HomePage() {
                         <span>{copied ? 'ĐÃ SAO CHÉP!' : 'SAO CHÉP LỜI DẠY / SỰ KIỆN'}</span>
                       </button>
 
+                      {displayEvent.quote && (
+                        <button
+                          onClick={() => setIsQuoteModalOpen(true)}
+                          className={`px-5 py-3 rounded-xl text-xs font-black tracking-wider uppercase transition-all flex items-center gap-2 cursor-pointer shadow-sm ${
+                            isLight
+                              ? 'bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold'
+                              : 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold'
+                          }`}
+                        >
+                          <Download size={16} />
+                          <span>TẠO & TẢI ẢNH CÂU NÓI</span>
+                        </button>
+                      )}
+
                       {/* Dynamic explore button inside panel */}
                       <button
                         onClick={handleRandomExplore}
@@ -698,6 +715,22 @@ export default function HomePage() {
       <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 mb-8">
         <ShareButtons title="Không gian Văn hoá Hồ Chí Minh Số - Trải nghiệm di sản tương tác thông minh" />
       </section>
+
+      {/* Quote Card Generator Modal */}
+      <QuoteCardGenerator
+        isOpen={isQuoteModalOpen}
+        onClose={() => setIsQuoteModalOpen(false)}
+        defaultQuote={(() => {
+          if (currentEvent) return currentEvent.quote || '';
+          if (eventsList.length > 0) {
+            const pseudoRandomIndex = (selectedDay * 7 + selectedMonth * 13) % eventsList.length;
+            return eventsList[pseudoRandomIndex].quote || '';
+          }
+          const fallbackQuote = RANDOM_QUOTES[(selectedDay * selectedMonth) % RANDOM_QUOTES.length];
+          return fallbackQuote;
+        })()}
+        defaultTitle={currentEvent?.title || 'Lời dạy của Bác'}
+      />
 
     </div>
   );
