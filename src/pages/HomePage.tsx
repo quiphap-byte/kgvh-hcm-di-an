@@ -638,7 +638,7 @@ export default function HomePage() {
             <p className={`text-xs sm:text-sm leading-relaxed text-justify mb-6 transition-colors ${
               isLight ? 'text-slate-700 font-medium' : 'text-white/50'
             }`}>
-              Kho tàng chính luận bất hủ, các tập thơ cách mạng thiêng liêng và di chúc lịch sử được số hóa hoàn toàn. Hỗ trợ thuyết minh âm thanh tự động và chế độ đọc bảo vệ mắt tiện lợi.
+              Kho tàng chính luận bất hủ, các tập thơ cách mạng thiêng liêng và di chúc lịch sử được số hóa hoàn toàn. Hỗ trợ nhiều chế độ đọc trực quan và chế độ đọc bảo vệ mắt tiện lợi.
             </p>
           </div>
           <button

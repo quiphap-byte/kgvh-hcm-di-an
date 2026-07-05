@@ -7,7 +7,6 @@ import { useState } from 'react';
 import { OutstandingWork } from '../types';
 import { BookOpen, Calendar, HelpCircle, X, ChevronRight, Scale, Milestone, MessageCircle, Eye, Settings, Type } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-import AudioReaderButton from './AudioReaderButton';
 
 interface WorkCardProps {
   work: OutstandingWork;
@@ -190,12 +189,6 @@ export default function WorkCard({ work, onUpdate }: WorkCardProps) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  {/* Speech synthesis controller */}
-                  <AudioReaderButton 
-                    textToRead={`Tác phẩm: ${work.title}. Bối cảnh ra đời: ${work.context}. Nội dung cốt lõi: ${work.mainContent}. Giá trị lịch sử: ${work.historicalValue}.`} 
-                    className="!py-1.5 !px-3"
-                  />
-
                   {/* Font Sizing Controls */}
                   <div className="flex items-center rounded-xl border p-1 overflow-hidden" style={{ borderColor: 'currentColor', opacity: 0.8 }}>
                     <button
@@ -429,17 +422,13 @@ export default function WorkCard({ work, onUpdate }: WorkCardProps) {
               {/* Modal Body Info Columns */}
               <div className="p-6 sm:p-8 space-y-6">
                 
-                {/* Embedded speech utility at the top of info body */}
+                {/* Mode Controls */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-stone-200/50 dark:border-white/5">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#C41E3A] dark:bg-[#D4AF37] animate-pulse"></span>
-                    <span className="text-xs font-black uppercase tracking-wider opacity-80">Trình thuyết minh tự động</span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#C41E3A] dark:bg-[#D4AF37]"></span>
+                    <span className="text-xs font-black uppercase tracking-wider opacity-80">Chế độ đọc tối ưu</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <AudioReaderButton 
-                      textToRead={`Tác phẩm: ${work.title}. Bối cảnh ra đời: ${work.context}. Nội dung cốt lõi: ${work.mainContent}.`} 
-                      size="sm"
-                    />
                     <button
                       onClick={() => setIsReadingMode(true)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1 border transition-colors cursor-pointer ${
@@ -449,7 +438,7 @@ export default function WorkCard({ work, onUpdate }: WorkCardProps) {
                       }`}
                     >
                       <Eye size={12} />
-                      <span>Bảo vệ mắt</span>
+                      <span>Chế độ bảo vệ mắt</span>
                     </button>
                   </div>
                 </div>

@@ -19,6 +19,7 @@ export default function DailyEventPage() {
   const [selectedDay, setSelectedDay] = useState<number>(new Date().getDate());
   const [selectedMonth, setSelectedMonth] = useState<number>(new Date().getMonth() + 1);
   const [activeEvent, setActiveEvent] = useState<DailyEvent | null>(null);
+  const [isFallbackRandom, setIsFallbackRandom] = useState<boolean>(false);
 
   // Load events
   const loadEventsData = () => {
@@ -50,10 +51,16 @@ export default function DailyEventPage() {
     const match = list.find((e) => e.day === day && e.month === month);
     if (match) {
       setActiveEvent(match);
+      setIsFallbackRandom(false);
+    } else if (list.length > 0) {
+      // Khi ngày hiện tại không có sự kiện nào thì cho ảnh và nội dung chạy random (bản chất chọn ngẫu nhiên ổn định từ danh sách có sẵn)
+      const pseudoRandomIndex = (day * 7 + month * 13) % list.length;
+      const fallbackEvent = list[pseudoRandomIndex];
+      setActiveEvent(fallbackEvent);
+      setIsFallbackRandom(true);
     } else {
-      // Find any event in the same month, or first available
-      const monthMatch = list.find((e) => e.month === month);
-      setActiveEvent(monthMatch || list[0] || null);
+      setActiveEvent(null);
+      setIsFallbackRandom(false);
     }
   };
 
@@ -229,21 +236,26 @@ export default function DailyEventPage() {
                 
                 {/* Left Side within Display Card: Photo Column (5 cols) */}
                 <div className="md:col-span-5 flex flex-col items-center w-full">
-                  <div className={`relative rounded-[2rem] overflow-hidden border transition-all duration-500 w-full aspect-[4/5] shadow-lg ${
-                    isLight ? 'bg-stone-50 border-amber-500/15' : 'bg-[#001020] border border-[#D4AF37]/20'
+                  <div className={`relative rounded-[2rem] overflow-hidden border transition-all duration-500 w-full aspect-[4/5] shadow-lg flex items-center justify-center ${
+                    isLight ? 'bg-stone-100 border-amber-500/15' : 'bg-slate-950 border border-white/5'
                   }`}>
                     <img
                       src={activeEvent.imageUrl || "https://upload.wikimedia.org/wikipedia/commons/5/55/Ho_Chi_Minh_portrait_1950s.jpg"}
                       alt={activeEvent.imageCaption || activeEvent.title}
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-all duration-700"
+                      className="max-w-full max-h-full object-contain transition-all duration-700"
                     />
                     
                     {/* Badge Overlay */}
-                    <div className="absolute top-4 left-4 z-10">
+                    <div className="absolute top-4 left-4 z-10 flex flex-col gap-1.5 items-start">
                       <span className="bg-[#C41E3A] text-white text-[9px] font-black px-3 py-1.5 rounded-lg tracking-wider shadow-md uppercase">
                         Ảnh tư liệu lịch sử
                       </span>
+                      {isFallbackRandom && (
+                        <span className="bg-amber-500 text-slate-900 text-[9px] font-black px-3 py-1.5 rounded-lg tracking-wider shadow-md uppercase animate-pulse">
+                          Gợi ý ngẫu nhiên
+                        </span>
+                      )}
                     </div>
                   </div>
                   
@@ -265,7 +277,10 @@ export default function DailyEventPage() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1 flex-1">
                       <span className="text-[#C41E3A] text-[10px] font-black tracking-widest uppercase block">
-                        KỶ NIỆM NGÀY: {selectedDay} THÁNG {selectedMonth}
+                        {isFallbackRandom 
+                          ? `GỢI Ý NGẪU NHIÊN CHO NGÀY ${selectedDay}/${selectedMonth} (Sự kiện gốc: Ngày ${activeEvent.day}/${activeEvent.month})`
+                          : `KỶ NIỆM NGÀY: ${selectedDay} THÁNG ${selectedMonth}`
+                        }
                       </span>
                       <h2 className={`font-serif font-black text-xl sm:text-2xl lg:text-3xl tracking-tight leading-tight ${
                         isLight ? 'text-[#002447]' : 'text-white'
@@ -276,8 +291,12 @@ export default function DailyEventPage() {
                     
                     {/* Beautiful red round date badge */}
                     <div className="bg-[#C41E3A] text-white py-2.5 px-3 rounded-[1.25rem] shadow-md w-14 sm:w-16 text-center flex flex-col justify-center items-center flex-shrink-0 relative border-b-4 border-[#851224] hover:scale-105 transition-transform">
-                      <span className="text-xl sm:text-2xl font-sans font-black tracking-tight leading-none">{selectedDay}</span>
-                      <span className="text-[7px] tracking-wider uppercase font-black opacity-90 block mt-1 leading-none whitespace-nowrap">THÁNG {selectedMonth}</span>
+                      <span className="text-xl sm:text-2xl font-sans font-black tracking-tight leading-none">
+                        {isFallbackRandom ? activeEvent.day : selectedDay}
+                      </span>
+                      <span className="text-[7px] tracking-wider uppercase font-black opacity-90 block mt-1 leading-none whitespace-nowrap">
+                        THÁNG {isFallbackRandom ? activeEvent.month : selectedMonth}
+                      </span>
                     </div>
                   </div>
 

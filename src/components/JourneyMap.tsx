@@ -178,6 +178,71 @@ export default function JourneyMap({
     }).addTo(map);
     routeLineRef.current = routeLine;
 
+    // Vẽ các mũi tên nhấp nháy chỉ hướng đi tiếp theo ở giữa các chặng nối
+    for (let i = 0; i < sorted.length - 1; i++) {
+      const m1 = sorted[i];
+      const m2 = sorted[i + 1];
+      const lat1 = m1.lat;
+      const lng1 = m1.lng;
+      const lat2 = m2.lat;
+      const lng2 = m2.lng;
+
+      const midLat = (lat1 + lat2) / 2;
+      const midLng = (lng1 + lng2) / 2;
+
+      // Tính góc quay của mũi tên (Bearing)
+      const angleDeg = -(Math.atan2(lat2 - lat1, lng2 - lng1) * 180 / Math.PI);
+
+      const isNextStep = m1.id === activeMilestoneId;
+
+      // HTML cho mũi tên định hướng nhấp nháy
+      const arrowHtml = `
+        <div class="relative flex items-center justify-center">
+          <div style="transform: rotate(${angleDeg}deg);" class="flex items-center justify-center">
+            ${isNextStep ? `
+              <div class="absolute w-7 h-7 rounded-full bg-[#C41E3A]/30 border border-[#D4AF37]/50 animate-ping" style="animation-duration: 1.2s;"></div>
+              <div class="animate-pulse flex items-center justify-center" style="animation-duration: 0.7s;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C41E3A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 6px #C41E3A)">
+                  <line x1="4" y1="12" x2="20" y2="12"></line>
+                  <polyline points="13 5 20 12 13 19"></polyline>
+                </svg>
+              </div>
+            ` : `
+              <div class="animate-pulse opacity-75 hover:opacity-100 flex items-center justify-center" style="animation-duration: 2s;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${theme === 'light' ? '#C41E3A' : '#D4AF37'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 4px ${theme === 'light' ? 'rgba(196,30,58,0.5)' : 'rgba(212,175,55,0.5)'})">
+                  <line x1="4" y1="12" x2="20" y2="12"></line>
+                  <polyline points="13 5 20 12 13 19"></polyline>
+                </svg>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      const arrowIcon = L.divIcon({
+        html: arrowHtml,
+        className: 'custom-map-arrow',
+        iconSize: isNextStep ? [28, 28] : [20, 20],
+        iconAnchor: isNextStep ? [14, 14] : [10, 10]
+      });
+
+      const arrowMarker = L.marker([midLat, midLng], { icon: arrowIcon })
+        .addTo(map);
+
+      // Bind tooltip mô tả hướng đi của chặng nối khi di chuột qua mũi tên
+      arrowMarker.bindTooltip(`
+        <div class="px-2 py-1 rounded text-[10px] font-sans font-semibold text-white" style="background: rgba(15, 23, 42, 0.95); border: 1px solid ${theme === 'light' ? '#C41E3A' : '#D4AF37'}">
+          Hành trình tiếp theo: Từ <span style="color: #ffda79">${m1.coordinates.name}</span> đi <span style="color: #ffda79">${m2.coordinates.name}</span>
+        </div>
+      `, {
+        direction: 'top',
+        offset: [0, -5],
+        opacity: 0.95
+      });
+
+      markersRef.current.push(arrowMarker);
+    }
+
     // Add milestones as custom glowing marker nodes
     sorted.forEach((m) => {
       const isActive = m.id === activeMilestoneId;

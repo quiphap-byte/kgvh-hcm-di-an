@@ -3,63 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-let currentUtterance: SpeechSynthesisUtterance | null = null;
-
-// Speech Synthesis (TTS) Helper
-export function speakText(text: string, onStart?: () => void, onEnd?: () => void) {
-  if (!('speechSynthesis' in window)) {
-    console.warn('Trình duyệt không hỗ trợ tổng hợp giọng nói.');
-    return;
-  }
-
-  // Cancel any ongoing speaking
-  window.speechSynthesis.cancel();
-
-  // Clean raw HTML or markdown markdown tags if any
-  const cleanText = text
-    .replace(/<\/?[^>]+(>|$)/g, "") // HTML tags
-    .replace(/[#*`_~\[\]()]/g, "") // Markdown characters
-    .trim();
-
-  const utterance = new SpeechSynthesisUtterance(cleanText);
-  
-  // Set Vietnamese language
-  utterance.lang = 'vi-VN';
-  
-  // Try to find a Vietnamese voice if available
-  const voices = window.speechSynthesis.getVoices();
-  const viVoice = voices.find(voice => voice.lang.includes('vi') || voice.lang.includes('VI'));
-  if (viVoice) {
-    utterance.voice = viVoice;
-  }
-  
-  utterance.rate = 1.05; // Slightly faster for natural Vietnamese flow
-  utterance.pitch = 1.0;
-
-  if (onStart) utterance.onstart = onStart;
-  if (onEnd) utterance.onend = onEnd;
-  utterance.onerror = (e) => {
-    console.error('Speech synthesis error:', e);
-    if (onEnd) onEnd();
-  };
-
-  currentUtterance = utterance;
-  window.speechSynthesis.speak(utterance);
-}
-
-export function stopSpeaking() {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-  }
-}
-
-export function isSpeaking() {
-  if ('speechSynthesis' in window) {
-    return window.speechSynthesis.speaking;
-  }
-  return false;
-}
-
 // Web Audio API Synthesizer (Saves having to load external files)
 let audioCtx: AudioContext | null = null;
 
