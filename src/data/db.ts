@@ -5,6 +5,8 @@
 
 import { JourneyMilestone, OutstandingWork, DailyEvent, QuizQuestion, Badge, UserQuizScore, VideoItem } from '../types';
 import { initialMilestones, initialWorks, initialDailyEvents, initialQuizzes, initialBadges } from './seedData';
+import { db } from '../lib/firebase';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 // Local storage keys
 const KEY_MILESTONES = 'hcm_milestones';
@@ -54,7 +56,9 @@ const initialVideos: VideoItem[] = [
   }
 ];
 
-// Initialize data if not present
+let isSyncing = false;
+
+// Initialize data if not present, and synchronize with Firebase Firestore
 export function initializeDB() {
   const storedMilestones = localStorage.getItem(KEY_MILESTONES);
   if (!storedMilestones) {
@@ -69,6 +73,7 @@ export function initializeDB() {
       localStorage.setItem(KEY_MILESTONES, JSON.stringify(initialMilestones));
     }
   }
+
   const storedWorks = localStorage.getItem(KEY_WORKS);
   if (!storedWorks) {
     localStorage.setItem(KEY_WORKS, JSON.stringify(initialWorks));
@@ -83,6 +88,7 @@ export function initializeDB() {
       localStorage.setItem(KEY_WORKS, JSON.stringify(initialWorks));
     }
   }
+
   const storedEvents = localStorage.getItem(KEY_EVENTS);
   if (!storedEvents) {
     localStorage.setItem(KEY_EVENTS, JSON.stringify(initialDailyEvents));
@@ -97,6 +103,7 @@ export function initializeDB() {
       localStorage.setItem(KEY_EVENTS, JSON.stringify(initialDailyEvents));
     }
   }
+
   if (!localStorage.getItem(KEY_QUIZZES)) {
     localStorage.setItem(KEY_QUIZZES, JSON.stringify(initialQuizzes));
   }
@@ -109,11 +116,69 @@ export function initializeDB() {
   if (!localStorage.getItem(KEY_VIDEOS)) {
     localStorage.setItem(KEY_VIDEOS, JSON.stringify(initialVideos));
   }
+
+  // Trigger background Firebase Firestore synchronization
+  syncWithFirestore();
+}
+
+// Background syncing helper
+export async function syncWithFirestore() {
+  if (isSyncing) return;
+  isSyncing = true;
+
+  try {
+    const keys = [
+      { key: KEY_MILESTONES, docName: 'milestones', initial: initialMilestones },
+      { key: KEY_WORKS, docName: 'works', initial: initialWorks },
+      { key: KEY_EVENTS, docName: 'events', initial: initialDailyEvents },
+      { key: KEY_QUIZZES, docName: 'quizzes', initial: initialQuizzes },
+      { key: KEY_BADGES, docName: 'badges', initial: initialBadges },
+      { key: KEY_SCORES, docName: 'scores', initial: [] as any[] },
+      { key: KEY_VIDEOS, docName: 'videos', initial: initialVideos },
+    ];
+
+    let anyChanged = false;
+
+    await Promise.all(
+      keys.map(async ({ key, docName, initial }) => {
+        try {
+          const docRef = doc(db, 'hcm_data', docName);
+          const snapshot = await getDoc(docRef);
+
+          if (snapshot.exists()) {
+            const remoteData = snapshot.data();
+            if (remoteData && Array.isArray(remoteData.list)) {
+              const remoteStr = JSON.stringify(remoteData.list);
+              const localStr = localStorage.getItem(key);
+              if (remoteStr !== localStr) {
+                localStorage.setItem(key, remoteStr);
+                anyChanged = true;
+              }
+            }
+          } else {
+            // Document does not exist yet. Seed it with the local cache or initial data.
+            const localStr = localStorage.getItem(key);
+            const listToSave = localStr ? JSON.parse(localStr) : initial;
+            await setDoc(docRef, { list: listToSave });
+          }
+        } catch (error) {
+          console.error(`Lỗi đồng bộ bảng ${docName}:`, error);
+        }
+      })
+    );
+
+    if (anyChanged) {
+      window.dispatchEvent(new Event('hcm-db-synced'));
+    }
+  } catch (error) {
+    console.error('Lỗi tổng thể đồng bộ Firebase Firestore:', error);
+  } finally {
+    isSyncing = false;
+  }
 }
 
 // MILESTONES API
 export function getMilestones(includeDrafts = false): JourneyMilestone[] {
-  initializeDB();
   const raw = localStorage.getItem(KEY_MILESTONES);
   const data: JourneyMilestone[] = raw ? JSON.parse(raw) : [];
   if (includeDrafts) return data;
@@ -122,11 +187,13 @@ export function getMilestones(includeDrafts = false): JourneyMilestone[] {
 
 export function saveMilestones(data: JourneyMilestone[]) {
   localStorage.setItem(KEY_MILESTONES, JSON.stringify(data));
+  setDoc(doc(db, 'hcm_data', 'milestones'), { list: data }).catch(err => {
+    console.error('Lỗi lưu milestones vào Firestore:', err);
+  });
 }
 
 // WORKS API
 export function getWorks(includeDrafts = false): OutstandingWork[] {
-  initializeDB();
   const raw = localStorage.getItem(KEY_WORKS);
   const data: OutstandingWork[] = raw ? JSON.parse(raw) : [];
   if (includeDrafts) return data;
@@ -135,11 +202,13 @@ export function getWorks(includeDrafts = false): OutstandingWork[] {
 
 export function saveWorks(data: OutstandingWork[]) {
   localStorage.setItem(KEY_WORKS, JSON.stringify(data));
+  setDoc(doc(db, 'hcm_data', 'works'), { list: data }).catch(err => {
+    console.error('Lỗi lưu tác phẩm vào Firestore:', err);
+  });
 }
 
 // DAILY EVENTS API
 export function getDailyEvents(includeDrafts = false): DailyEvent[] {
-  initializeDB();
   const raw = localStorage.getItem(KEY_EVENTS);
   const data: DailyEvent[] = raw ? JSON.parse(raw) : [];
   if (includeDrafts) return data;
@@ -148,11 +217,13 @@ export function getDailyEvents(includeDrafts = false): DailyEvent[] {
 
 export function saveDailyEvents(data: DailyEvent[]) {
   localStorage.setItem(KEY_EVENTS, JSON.stringify(data));
+  setDoc(doc(db, 'hcm_data', 'events'), { list: data }).catch(err => {
+    console.error('Lỗi lưu sự kiện vào Firestore:', err);
+  });
 }
 
 // QUIZZES API
 export function getQuizzes(includeDrafts = false): QuizQuestion[] {
-  initializeDB();
   const raw = localStorage.getItem(KEY_QUIZZES);
   const data: QuizQuestion[] = raw ? JSON.parse(raw) : [];
   if (includeDrafts) return data;
@@ -161,17 +232,22 @@ export function getQuizzes(includeDrafts = false): QuizQuestion[] {
 
 export function saveQuizzes(data: QuizQuestion[]) {
   localStorage.setItem(KEY_QUIZZES, JSON.stringify(data));
+  setDoc(doc(db, 'hcm_data', 'quizzes'), { list: data }).catch(err => {
+    console.error('Lỗi lưu quizzes vào Firestore:', err);
+  });
 }
 
 // BADGES API
 export function getBadges(): Badge[] {
-  initializeDB();
   const raw = localStorage.getItem(KEY_BADGES);
   return raw ? JSON.parse(raw) : [];
 }
 
 export function saveBadges(data: Badge[]) {
   localStorage.setItem(KEY_BADGES, JSON.stringify(data));
+  setDoc(doc(db, 'hcm_data', 'badges'), { list: data }).catch(err => {
+    console.error('Lỗi lưu danh hiệu vào Firestore:', err);
+  });
 }
 
 export function unlockBadge(badgeId: string): Badge[] {
@@ -188,7 +264,6 @@ export function unlockBadge(badgeId: string): Badge[] {
 
 // SCORES API
 export function getScores(): UserQuizScore[] {
-  initializeDB();
   const raw = localStorage.getItem(KEY_SCORES);
   return raw ? JSON.parse(raw) : [];
 }
@@ -203,6 +278,9 @@ export function saveScore(category: string, score: number): UserQuizScore[] {
   };
   scores.push(newScore);
   localStorage.setItem(KEY_SCORES, JSON.stringify(scores));
+  setDoc(doc(db, 'hcm_data', 'scores'), { list: scores }).catch(err => {
+    console.error('Lỗi lưu điểm số vào Firestore:', err);
+  });
   return scores;
 }
 
@@ -214,11 +292,19 @@ export function resetAllData() {
   localStorage.setItem(KEY_BADGES, JSON.stringify(initialBadges));
   localStorage.setItem(KEY_SCORES, JSON.stringify([]));
   localStorage.setItem(KEY_VIDEOS, JSON.stringify(initialVideos));
+  
+  // Clear Firestore to defaults as well
+  setDoc(doc(db, 'hcm_data', 'milestones'), { list: initialMilestones }).catch(() => {});
+  setDoc(doc(db, 'hcm_data', 'works'), { list: initialWorks }).catch(() => {});
+  setDoc(doc(db, 'hcm_data', 'events'), { list: initialDailyEvents }).catch(() => {});
+  setDoc(doc(db, 'hcm_data', 'quizzes'), { list: initialQuizzes }).catch(() => {});
+  setDoc(doc(db, 'hcm_data', 'badges'), { list: initialBadges }).catch(() => {});
+  setDoc(doc(db, 'hcm_data', 'scores'), { list: [] }).catch(() => {});
+  setDoc(doc(db, 'hcm_data', 'videos'), { list: initialVideos }).catch(() => {});
 }
 
 // VIDEOS API
 export function getVideos(includeDrafts = false): VideoItem[] {
-  initializeDB();
   const raw = localStorage.getItem(KEY_VIDEOS);
   const data: VideoItem[] = raw ? JSON.parse(raw) : [];
   if (includeDrafts) return data;
@@ -227,4 +313,7 @@ export function getVideos(includeDrafts = false): VideoItem[] {
 
 export function saveVideos(data: VideoItem[]) {
   localStorage.setItem(KEY_VIDEOS, JSON.stringify(data));
+  setDoc(doc(db, 'hcm_data', 'videos'), { list: data }).catch(err => {
+    console.error('Lỗi lưu videos vào Firestore:', err);
+  });
 }

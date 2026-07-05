@@ -19,8 +19,14 @@ export default function VideosPage() {
 
   const isLight = theme === 'light';
 
-  useEffect(() => {
+  const loadVideosData = () => {
     setVideos(getVideos());
+  };
+
+  useEffect(() => {
+    loadVideosData();
+    window.addEventListener('hcm-db-synced', loadVideosData);
+    return () => window.removeEventListener('hcm-db-synced', loadVideosData);
   }, []);
 
   // Extract YouTube ID for embeds and high-quality thumbnails

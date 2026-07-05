@@ -40,11 +40,11 @@ export default function Header() {
             <div className="w-12 h-12 bg-[#C41E3A] rounded-full flex items-center justify-center border-2 border-[#D4AF37] shadow-lg group-hover:scale-105 transition-transform duration-300 flex-shrink-0">
               <span className="text-[#D4AF37] font-extrabold text-lg tracking-wider">HCM</span>
             </div>
-            <div>
-              <h1 className="text-sm sm:text-base md:text-lg font-black tracking-wider text-[#C41E3A] dark:text-[#D4AF37] uppercase font-serif leading-none">
+            <div className="hidden sm:block flex-shrink-0 min-w-0">
+              <h1 className="text-xs sm:text-sm md:text-base font-black tracking-wider text-[#C41E3A] dark:text-[#D4AF37] uppercase font-serif leading-none whitespace-nowrap">
                 Không gian Văn hoá
               </h1>
-              <p className={`text-[10px] sm:text-xs tracking-widest uppercase mt-0.5 font-bold transition-colors ${
+              <p className={`text-[9px] sm:text-[10px] tracking-widest uppercase mt-0.5 font-bold whitespace-nowrap transition-colors ${
                 isLight ? 'text-slate-500' : 'text-white/70'
               }`}>
                 Hồ Chí Minh Số
@@ -61,7 +61,7 @@ export default function Header() {
                   key={item.to}
                   to={item.to}
                   className={({ isActive }) =>
-                    `flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
+                    `flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
                       isActive
                         ? item.isAdmin 
                           ? isLight

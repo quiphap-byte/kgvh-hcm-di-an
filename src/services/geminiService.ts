@@ -7,7 +7,45 @@ interface GeminiGenerateResponse {
   text: string;
 }
 
+// Local cache keys and helper functions
+const KEY_AI_CACHE = 'hcm_ai_cache_v1';
+
+function getCachedAIResponse(cacheKey: string): any {
+  try {
+    const raw = localStorage.getItem(KEY_AI_CACHE);
+    if (!raw) return null;
+    const cache = JSON.parse(raw);
+    return cache[cacheKey] || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function setCachedAIResponse(cacheKey: string, value: any) {
+  try {
+    const raw = localStorage.getItem(KEY_AI_CACHE);
+    const cache = raw ? JSON.parse(raw) : {};
+    cache[cacheKey] = value;
+    localStorage.setItem(KEY_AI_CACHE, JSON.stringify(cache));
+  } catch (e) {
+    // If quota exceeded, clear some old cache elements or the entire cache
+    try {
+      localStorage.removeItem(KEY_AI_CACHE);
+      const newCache = { [cacheKey]: value };
+      localStorage.setItem(KEY_AI_CACHE, JSON.stringify(newCache));
+    } catch (innerErr) {
+      console.warn('Unable to write to localStorage:', innerErr);
+    }
+  }
+}
+
 export async function generateWithGemini(prompt: string, systemInstruction?: string): Promise<string> {
+  const cacheKey = `gen:${btoa(unescape(encodeURIComponent(prompt + (systemInstruction || ''))))}`;
+  const cached = getCachedAIResponse(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   try {
     const response = await fetch('/api/gemini/generate', {
       method: 'POST',
@@ -23,7 +61,11 @@ export async function generateWithGemini(prompt: string, systemInstruction?: str
     }
 
     const data: GeminiGenerateResponse = await response.json();
-    return data.text || '';
+    const result = data.text || '';
+    if (result) {
+      setCachedAIResponse(cacheKey, result);
+    }
+    return result;
   } catch (error: any) {
     console.error('generateWithGemini error:', error);
     throw error;

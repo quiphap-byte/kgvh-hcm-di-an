@@ -26,6 +26,8 @@ export default function WorksPage() {
 
   useEffect(() => {
     loadWorksData();
+    window.addEventListener('hcm-db-synced', loadWorksData);
+    return () => window.removeEventListener('hcm-db-synced', loadWorksData);
   }, []);
 
   const categories = ['Tất cả', 'Chính luận', 'Thơ', 'Văn kiện', 'Lời kêu gọi', 'Di chúc'];

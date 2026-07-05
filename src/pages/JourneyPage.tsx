@@ -45,6 +45,8 @@ export default function JourneyPage() {
 
   useEffect(() => {
     loadMilestonesData();
+    window.addEventListener('hcm-db-synced', loadMilestonesData);
+    return () => window.removeEventListener('hcm-db-synced', loadMilestonesData);
   }, []);
 
   // Auto-scroll on mobile screens to the details panel when activeId changes
@@ -296,7 +298,7 @@ export default function JourneyPage() {
                   <div className="pt-3 border-t border-dashed border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
                     <button
                       onClick={handlePrevMilestone}
-                      className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-black uppercase transition-all flex items-center justify-center gap-1.5 cursor-pointer border ${
+                      className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-black uppercase whitespace-nowrap transition-all flex items-center justify-center gap-1.5 cursor-pointer border ${
                         isLight
                           ? 'bg-stone-50 hover:bg-stone-100 text-slate-800 border-stone-200 shadow-sm'
                           : 'bg-white/5 border border-white/10 hover:bg-white/10 text-white/90'
@@ -307,13 +309,13 @@ export default function JourneyPage() {
                       <span>Mốc trước</span>
                     </button>
 
-                    <div className={`text-center font-mono text-xs font-black min-w-[50px] ${isLight ? 'text-slate-500' : 'text-white/40'}`}>
+                    <div className={`text-center font-mono text-xs font-black min-w-[50px] whitespace-nowrap ${isLight ? 'text-slate-500' : 'text-white/40'}`}>
                       {activeChapterMilestones.findIndex(m => m.id === activeId) + 1} / {activeChapterMilestones.length}
                     </div>
 
                     <button
                       onClick={handleNextMilestone}
-                      className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-black uppercase transition-all flex items-center justify-center gap-1.5 cursor-pointer border ${
+                      className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-black uppercase whitespace-nowrap transition-all flex items-center justify-center gap-1.5 cursor-pointer border ${
                         isLight
                           ? 'bg-[#C41E3A] hover:bg-[#A31830] text-white border-[#C41E3A] shadow-md shadow-red-900/5'
                           : 'bg-[#D4AF37] hover:bg-[#ffe180] text-[#001529] border-[#D4AF37] shadow-lg shadow-[#D4AF37]/5'

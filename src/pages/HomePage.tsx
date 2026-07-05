@@ -94,18 +94,25 @@ export default function HomePage() {
     return () => clearInterval(timer);
   }, []);
 
-  // Load database on mount
-  useEffect(() => {
+  const loadHomeData = () => {
     const events = getDailyEvents(false);
     setEventsList(events);
     setBadges(getBadges());
     setScores(getScores());
+  };
+
+  // Load database on mount
+  useEffect(() => {
+    loadHomeData();
     
     // Default to current date
     const currentDay = today.getDate();
     const currentMonth = today.getMonth() + 1;
     setSelectedDay(currentDay);
     setSelectedMonth(currentMonth);
+
+    window.addEventListener('hcm-db-synced', loadHomeData);
+    return () => window.removeEventListener('hcm-db-synced', loadHomeData);
   }, []);
 
   // Update current event when selected date or eventsList changes

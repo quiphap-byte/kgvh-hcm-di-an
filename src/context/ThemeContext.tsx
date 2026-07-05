@@ -19,8 +19,12 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
+    const isSelected = localStorage.getItem('hcm-theme-selected');
+    if (!isSelected) {
+      return 'light'; // Force light theme initially for everyone who hasn't explicitly selected a theme
+    }
     const saved = localStorage.getItem('hcm-theme');
-    return (saved as Theme) || 'dark'; // Default to dark as requested by standard design
+    return (saved as Theme) || 'light';
   });
 
   const [fontSize, setFontSizeState] = useState<FontSize>(() => {
@@ -48,6 +52,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [fontSize]);
 
   const toggleTheme = () => {
+    localStorage.setItem('hcm-theme-selected', 'true');
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 

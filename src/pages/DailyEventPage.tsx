@@ -29,6 +29,20 @@ export default function DailyEventPage() {
   useEffect(() => {
     const list = loadEventsData();
     findAndSetActiveEvent(selectedDay, selectedMonth, list);
+
+    const onSync = () => {
+      const refreshed = loadEventsData();
+      setSelectedDay(prevDay => {
+        setSelectedMonth(prevMonth => {
+          findAndSetActiveEvent(prevDay, prevMonth, refreshed);
+          return prevMonth;
+        });
+        return prevDay;
+      });
+    };
+
+    window.addEventListener('hcm-db-synced', onSync);
+    return () => window.removeEventListener('hcm-db-synced', onSync);
   }, []);
 
   const findAndSetActiveEvent = (day: number, month: number, list: DailyEvent[]) => {
@@ -280,7 +294,7 @@ export default function DailyEventPage() {
 
                     {/* Suggested Reflection */}
                     {activeEvent.reflection && (
-                      <div className={`border-l-4 p-4 rounded-r-2xl mt-5 ${
+                      <div className={`border-l-4 p-4 rounded-r-2xl mt-5 mb-5 ${
                         isLight ? 'bg-stone-100/80 border-[#C41E3A]' : 'bg-[#D4AF37]/5 border-[#D4AF37]/40'
                       }`}>
                         <span className={`text-[9px] uppercase font-black tracking-widest block mb-1 ${

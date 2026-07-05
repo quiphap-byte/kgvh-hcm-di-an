@@ -79,6 +79,8 @@ export default function AdminPage() {
 
   useEffect(() => {
     loadAllData();
+    window.addEventListener('hcm-db-synced', loadAllData);
+    return () => window.removeEventListener('hcm-db-synced', loadAllData);
   }, []);
 
   const loadAllData = () => {
