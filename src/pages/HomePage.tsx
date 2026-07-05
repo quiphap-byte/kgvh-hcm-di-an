@@ -491,7 +491,7 @@ export default function HomePage() {
                       <div className={`border rounded-2xl p-5 shadow-sm transition-all mb-4 ${
                         isLight ? 'bg-white border-stone-200 text-slate-800 shadow-sm' : 'bg-white/5 border-white/5 text-white/90'
                       }`}>
-                        <p className="text-xs sm:text-sm leading-relaxed text-justify font-medium">
+                        <p className="text-xs sm:text-sm leading-relaxed text-justify font-medium whitespace-pre-line">
                           {displayEvent.event}
                         </p>
                       </div>
@@ -502,7 +502,7 @@ export default function HomePage() {
                           {/* Large open quotation mark */}
                           <span className="text-5xl font-serif absolute -top-1 -left-1 select-none opacity-10 text-[#C41E3A]">“</span>
                           
-                          <p className="text-xs sm:text-sm italic font-black relative z-10 pl-4 leading-relaxed text-slate-800">
+                          <p className="text-xs sm:text-sm italic font-black relative z-10 pl-4 leading-relaxed text-slate-800 whitespace-pre-line">
                             {displayEvent.quote}
                           </p>
                           <p className="text-[9px] text-right mt-2.5 font-black tracking-widest uppercase text-slate-500">

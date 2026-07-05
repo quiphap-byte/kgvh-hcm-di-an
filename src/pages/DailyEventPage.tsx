@@ -535,7 +535,7 @@ export default function DailyEventPage() {
                         ? 'bg-[#FCFBF7] border-stone-200 text-slate-800' 
                         : 'bg-white/5 border-white/5 text-white/90'
                     }`}>
-                      <p className="text-xs sm:text-sm leading-relaxed text-justify font-medium">
+                      <p className="text-xs sm:text-sm leading-relaxed text-justify font-medium whitespace-pre-line">
                         {activeEvent.event}
                       </p>
                     </div>
@@ -545,7 +545,7 @@ export default function DailyEventPage() {
                   {activeEvent.quote && (
                     <div className="p-5 rounded-2xl border relative overflow-hidden transition-all bg-[#FFFDF5] border-amber-500/25 shadow-sm">
                       <span className="text-5xl font-serif absolute -top-1 -left-1 select-none opacity-10 text-[#C41E3A]">“</span>
-                      <p className="text-xs sm:text-sm italic font-black relative z-10 pl-4 leading-relaxed text-slate-800">
+                      <p className="text-xs sm:text-sm italic font-black relative z-10 pl-4 leading-relaxed text-slate-800 whitespace-pre-line">
                         {activeEvent.quote}
                       </p>
                       <p className="text-[9px] text-right mt-2.5 font-black tracking-widest uppercase text-slate-500">
