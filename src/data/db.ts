@@ -6,7 +6,7 @@
 import { JourneyMilestone, OutstandingWork, DailyEvent, QuizQuestion, Badge, UserQuizScore, VideoItem, GalleryTimelineItem } from '../types';
 import { initialMilestones, initialWorks, initialDailyEvents, initialQuizzes, initialBadges, initialGallery } from './seedData';
 import { db } from '../lib/firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
 
 // Local storage keys
 const KEY_MILESTONES = 'hcm_milestones';
@@ -57,7 +57,7 @@ const initialVideos: VideoItem[] = [
   }
 ];
 
-let isSyncing = false;
+let isRealtimeSyncActive = false;
 
 // Initialize data if not present, and synchronize with Firebase Firestore
 export function initializeDB() {
@@ -120,10 +120,10 @@ export function initializeDB() {
   syncWithFirestore();
 }
 
-// Background syncing helper
-export async function syncWithFirestore() {
-  if (isSyncing) return;
-  isSyncing = true;
+// Thiết lập lắng nghe thay đổi thời gian thực từ Firebase Firestore
+export function syncWithFirestore() {
+  if (isRealtimeSyncActive) return;
+  isRealtimeSyncActive = true;
 
   try {
     const keys = [
@@ -137,14 +137,11 @@ export async function syncWithFirestore() {
       { key: KEY_GALLERY, docName: 'gallery', initial: initialGallery },
     ];
 
-    let anyChanged = false;
-
-    await Promise.all(
-      keys.map(async ({ key, docName, initial }) => {
-        try {
-          const docRef = doc(db, 'hcm_data', docName);
-          const snapshot = await getDoc(docRef);
-
+    keys.forEach(({ key, docName, initial }) => {
+      try {
+        const docRef = doc(db, 'hcm_data', docName);
+        
+        onSnapshot(docRef, (snapshot) => {
           if (snapshot.exists()) {
             const remoteData = snapshot.data();
             if (remoteData && Array.isArray(remoteData.list)) {
@@ -152,28 +149,27 @@ export async function syncWithFirestore() {
               const localStr = localStorage.getItem(key);
               if (remoteStr !== localStr) {
                 localStorage.setItem(key, remoteStr);
-                anyChanged = true;
+                // Phát sự kiện để báo cho các Component của React biết dữ liệu mới đã được cập nhật
+                window.dispatchEvent(new Event('hcm-db-synced'));
               }
             }
           } else {
-            // Document does not exist yet. Seed it with the local cache or initial data.
+            // Document không tồn tại, khởi tạo dữ liệu mặc định lên Firestore
             const localStr = localStorage.getItem(key);
             const listToSave = localStr ? JSON.parse(localStr) : initial;
-            await setDoc(docRef, { list: listToSave });
+            setDoc(docRef, { list: listToSave }).catch(err => {
+              console.error(`Lỗi khởi tạo tài liệu ${docName} trên Firestore:`, err);
+            });
           }
-        } catch (error) {
-          console.error(`Lỗi đồng bộ bảng ${docName}:`, error);
-        }
-      })
-    );
-
-    if (anyChanged) {
-      window.dispatchEvent(new Event('hcm-db-synced'));
-    }
+        }, (error) => {
+          console.error(`Lỗi lắng nghe đồng bộ thời gian thực cho ${docName}:`, error);
+        });
+      } catch (err) {
+        console.error(`Lỗi thiết lập onSnapshot cho ${docName}:`, err);
+      }
+    });
   } catch (error) {
-    console.error('Lỗi tổng thể đồng bộ Firebase Firestore:', error);
-  } finally {
-    isSyncing = false;
+    console.error('Lỗi thiết lập cơ chế đồng bộ thời gian thực Firebase Firestore:', error);
   }
 }
 
