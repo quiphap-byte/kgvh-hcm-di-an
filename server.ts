@@ -4,7 +4,6 @@
  */
 
 import express from 'express';
-import { GoogleGenAI } from '@google/genai';
 import dotenv from 'dotenv';
 import path from 'path';
 
@@ -12,40 +11,6 @@ dotenv.config();
 
 const app = express();
 app.use(express.json());
-
-// Initialize Gemini Client
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY || '',
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build'
-    }
-  }
-});
-
-// AI proxy route for specific actions
-app.post('/api/gemini/generate', async (req, res) => {
-  try {
-    const { prompt, systemInstruction } = req.body;
-    
-    if (!process.env.GEMINI_API_KEY) {
-      return res.status(400).json({ 
-        error: 'Chưa cấu hình GEMINI_API_KEY trong cấu hình Secrets. Vui lòng thêm khóa trong Settings > Secrets.' 
-      });
-    }
-
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.5-flash',
-      contents: prompt,
-      config: systemInstruction ? { systemInstruction } : undefined
-    });
-
-    res.json({ text: response.text });
-  } catch (error: any) {
-    console.error('Gemini API Error:', error);
-    res.status(500).json({ error: error.message || 'Lỗi khi kết nối với máy chủ AI Gemini.' });
-  }
-});
 
 const isProd = process.env.NODE_ENV === 'production';
 const port = 3000;

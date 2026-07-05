@@ -10,13 +10,14 @@ import {
   getDailyEvents, saveDailyEvents, 
   getQuizzes, saveQuizzes,
   getVideos, saveVideos,
+  getGallery, saveGallery,
   resetAllData 
 } from '../data/db';
-import { JourneyMilestone, OutstandingWork, DailyEvent, QuizQuestion, VideoItem } from '../types';
+import { JourneyMilestone, OutstandingWork, DailyEvent, QuizQuestion, VideoItem, GalleryTimelineItem } from '../types';
 import { 
-  ShieldAlert, RefreshCw, Trash2, Edit3, Plus, Check, X, 
+  ShieldAlert, RefreshCw, Trash2, Edit3, Plus, Check, X, Search,
   Sparkles, FileText, HelpCircle, AudioLines, CheckCircle, 
-  AlertTriangle, Calendar, Compass, BookOpen, Video
+  AlertTriangle, Calendar, Compass, BookOpen, Video, Image as ImageIcon
 } from 'lucide-react';
 import { resolveCoordinates } from '../utils/geocoding';
 import { useTheme } from '../context/ThemeContext';
@@ -52,23 +53,39 @@ export default function AdminPage() {
   };
 
   // Current tab
-  const [activeTab, setActiveTab] = useState<'journey' | 'works' | 'events' | 'videos'>('journey');
+  const [activeTab, setActiveTab] = useState<'journey' | 'works' | 'events' | 'videos' | 'gallery'>('journey');
 
   // Database lists (including drafts)
   const [milestones, setMilestones] = useState<JourneyMilestone[]>([]);
   const [works, setWorks] = useState<OutstandingWork[]>([]);
   const [events, setEvents] = useState<DailyEvent[]>([]);
   const [videos, setVideos] = useState<VideoItem[]>([]);
+  const [gallery, setGallery] = useState<GalleryTimelineItem[]>([]);
 
   // Editing state
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isAddingNew, setIsAddingNew] = useState<boolean>(false);
+
+  // Filter queries
+  const [journeySearch, setJourneySearch] = useState<string>('');
+  const [worksSearch, setWorksSearch] = useState<string>('');
+  const [eventsSearch, setEventsSearch] = useState<string>('');
+  const [videosSearch, setVideosSearch] = useState<string>('');
+  const [gallerySearch, setGallerySearch] = useState<string>('');
+
+  // Auto-scroll to top when starting edit or add
+  useEffect(() => {
+    if (editingId || isAddingNew) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [editingId, isAddingNew]);
   
   // Generic forms state (holds temporary edited values)
   const [milestoneForm, setMilestoneForm] = useState<Partial<JourneyMilestone>>({});
   const [workForm, setWorkForm] = useState<Partial<OutstandingWork>>({});
   const [eventForm, setEventForm] = useState<Partial<DailyEvent>>({});
   const [videoForm, setVideoForm] = useState<Partial<VideoItem>>({});
+  const [galleryForm, setGalleryForm] = useState<Partial<GalleryTimelineItem>>({});
 
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
   const [isGeocoding, setIsGeocoding] = useState<boolean>(false);
@@ -114,6 +131,7 @@ export default function AdminPage() {
     setWorks(getWorks(true));
     setEvents(getDailyEvents(true));
     setVideos(getVideos(true));
+    setGallery(getGallery(true));
   };
 
   const showFeedback = (msg: string) => {
@@ -167,122 +185,6 @@ export default function AdminPage() {
       setVideos(updated);
       showFeedback("Đã xóa video tư liệu thành công!");
     }
-  };
-
-  // AI draft promotion (approvals)
-  const handleApproveDraft = (itemType: 'milestone' | 'work' | 'event', itemId: string, fieldType: 'summary' | 'reflection' | 'kiosk') => {
-    if (itemType === 'milestone') {
-      const updated = milestones.map(m => {
-        if (m.id === itemId) {
-          const item = m as any;
-          return {
-            ...m,
-            summary: fieldType === 'summary' ? item.draftSummary : m.summary,
-            reflection: fieldType === 'reflection' ? item.draftReflection : m.reflection,
-            kioskAudio: fieldType === 'kiosk' ? item.draftKioskAudio : m.kioskAudio,
-            draftSummary: fieldType === 'summary' ? undefined : item.draftSummary,
-            draftReflection: fieldType === 'reflection' ? undefined : item.draftReflection,
-            draftKioskAudio: fieldType === 'kiosk' ? undefined : item.draftKioskAudio,
-            hasPendingDraft: false
-          } as any;
-        }
-        return m;
-      });
-      saveMilestones(updated);
-      setMilestones(updated);
-    } else if (itemType === 'work') {
-      const updated = works.map(w => {
-        if (w.id === itemId) {
-          const item = w as any;
-          return {
-            ...w,
-            summary: fieldType === 'summary' ? item.draftSummary : w.summary,
-            reflectionQuestions: fieldType === 'reflection' ? item.draftReflection : w.reflectionQuestions,
-            kioskAudio: fieldType === 'kiosk' ? item.draftKioskAudio : w.kioskAudio,
-            draftSummary: fieldType === 'summary' ? undefined : item.draftSummary,
-            draftReflection: fieldType === 'reflection' ? undefined : item.draftReflection,
-            draftKioskAudio: fieldType === 'kiosk' ? undefined : item.draftKioskAudio,
-            hasPendingDraft: false
-          } as any;
-        }
-        return w;
-      });
-      saveWorks(updated);
-      setWorks(updated);
-    } else if (itemType === 'event') {
-      const updated = events.map(e => {
-        if (e.id === itemId) {
-          const item = e as any;
-          return {
-            ...e,
-            summary: fieldType === 'summary' ? item.draftSummary : (e as any).summary,
-            reflection: fieldType === 'reflection' ? item.draftReflection : e.reflection,
-            kioskAudio: fieldType === 'kiosk' ? item.draftKioskAudio : e.kioskAudio,
-            draftSummary: fieldType === 'summary' ? undefined : item.draftSummary,
-            draftReflection: fieldType === 'reflection' ? undefined : item.draftReflection,
-            draftKioskAudio: fieldType === 'kiosk' ? undefined : item.draftKioskAudio,
-            hasPendingDraft: false
-          } as any;
-        }
-        return e;
-      });
-      saveDailyEvents(updated);
-      setEvents(updated);
-    }
-    showFeedback("Đã duyệt và công bố chính thức bản dịch AI!");
-  };
-
-  const handleRejectDraft = (itemType: 'milestone' | 'work' | 'event', itemId: string, fieldType: 'summary' | 'reflection' | 'kiosk') => {
-    if (itemType === 'milestone') {
-      const updated = milestones.map(m => {
-        if (m.id === itemId) {
-          const item = m as any;
-          return {
-            ...m,
-            draftSummary: fieldType === 'summary' ? undefined : item.draftSummary,
-            draftReflection: fieldType === 'reflection' ? undefined : item.draftReflection,
-            draftKioskAudio: fieldType === 'kiosk' ? undefined : item.draftKioskAudio,
-            hasPendingDraft: false
-          } as any;
-        }
-        return m;
-      });
-      saveMilestones(updated);
-      setMilestones(updated);
-    } else if (itemType === 'work') {
-      const updated = works.map(w => {
-        if (w.id === itemId) {
-          const item = w as any;
-          return {
-            ...w,
-            draftSummary: fieldType === 'summary' ? undefined : item.draftSummary,
-            draftReflection: fieldType === 'reflection' ? undefined : item.draftReflection,
-            draftKioskAudio: fieldType === 'kiosk' ? undefined : item.draftKioskAudio,
-            hasPendingDraft: false
-          } as any;
-        }
-        return w;
-      });
-      saveWorks(updated);
-      setWorks(updated);
-    } else if (itemType === 'event') {
-      const updated = events.map(e => {
-        if (e.id === itemId) {
-          const item = e as any;
-          return {
-            ...e,
-            draftSummary: fieldType === 'summary' ? undefined : item.draftSummary,
-            draftReflection: fieldType === 'reflection' ? undefined : item.draftReflection,
-            draftKioskAudio: fieldType === 'kiosk' ? undefined : item.draftKioskAudio,
-            hasPendingDraft: false
-          } as any;
-        }
-        return e;
-      });
-      saveDailyEvents(updated);
-      setEvents(updated);
-    }
-    showFeedback("Đã từ chối bản nháp AI!");
   };
 
   // CRUD Milestones
@@ -481,6 +383,58 @@ export default function AdminPage() {
       saveDailyEvents(updated);
       setEvents(updated);
       showFeedback("Đã xóa sự kiện!");
+    }
+  };
+
+  // CRUD Gallery
+  const handleAddGallery = () => {
+    if (!galleryForm.title || !galleryForm.year || !galleryForm.imageUrl || !galleryForm.period) {
+      alert("Vui lòng điền đầy đủ Tiêu đề, Năm, Giai đoạn lịch sử và Link ảnh hiển thị.");
+      return;
+    }
+    const newGalleryItem: GalleryTimelineItem = {
+      id: `g_custom_${Date.now()}`,
+      year: galleryForm.year,
+      title: galleryForm.title,
+      description: galleryForm.description || "Đang cập nhật bối cảnh lịch sử...",
+      imageUrl: galleryForm.imageUrl,
+      period: galleryForm.period,
+      status: galleryForm.status || 'approved',
+      createdAt: new Date().toISOString()
+    };
+
+    const updated = [newGalleryItem, ...gallery];
+    saveGallery(updated);
+    setGallery(updated);
+    setIsAddingNew(false);
+    setGalleryForm({});
+    showFeedback("Thêm tư liệu ảnh timeline mới thành công!");
+  };
+
+  const handleSaveEditGallery = () => {
+    if (!galleryForm.title || !galleryForm.year || !galleryForm.imageUrl || !galleryForm.period) {
+      alert("Vui lòng điền đầy đủ Tiêu đề, Năm, Giai đoạn lịch sử và Link ảnh hiển thị.");
+      return;
+    }
+    const updated = gallery.map(item => {
+      if (item.id === editingId) {
+        return { ...item, ...galleryForm } as GalleryTimelineItem;
+      }
+      return item;
+    });
+    saveGallery(updated);
+    setGallery(updated);
+    setEditingId(null);
+    setGalleryForm({});
+    showFeedback("Cập nhật thông tin ảnh tư liệu thành công!");
+  };
+
+  const handleDeleteGallery = (id: string) => {
+    if (window.confirm("Bạn có chắc chắn muốn xóa ảnh tư liệu này?")) {
+      const updated = gallery.filter(item => item.id !== id);
+      saveGallery(updated);
+      setGallery(updated);
+      showFeedback("Đã xóa ảnh tư liệu thành công!");
     }
   };
 
@@ -695,6 +649,22 @@ export default function AdminPage() {
             <Video size={14} />
             <span>Thư Viện Video ({videos.length})</span>
           </button>
+
+          <button
+            onClick={() => { setActiveTab('gallery'); setIsAddingNew(false); setEditingId(null); }}
+            className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer border flex items-center gap-2 transition-all ${
+              activeTab === 'gallery'
+                ? isLight
+                  ? 'bg-[#C41E3A] text-white border-[#C41E3A] shadow-md'
+                  : 'bg-[#D4AF37] text-[#001529] border-[#D4AF37]'
+                : isLight
+                  ? 'bg-white text-slate-600 border-stone-200 hover:bg-stone-50'
+                  : 'bg-white/5 text-white/70 border-transparent hover:bg-white/10'
+            }`}
+          >
+            <ImageIcon size={14} />
+            <span>Thư Viện Ảnh Timeline ({gallery.length})</span>
+          </button>
         </div>
 
         {/* TAB 2: MILESTONES CRUD EDITOR */}
@@ -900,69 +870,111 @@ export default function AdminPage() {
               </div>
             )}
 
-            {/* List Table */}
-            <div className={`border rounded-2xl overflow-x-auto shadow-sm transition-all ${
-              isLight ? 'bg-white border-stone-200' : 'bg-[#001020] border border-white/10'
-            }`}>
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead>
-                  <tr className={`border-b font-bold uppercase transition-colors ${
-                    isLight ? 'border-stone-200 bg-stone-50 text-[#C41E3A]' : 'border-white/10 bg-[#001c38]/50 text-[#D4AF37]'
-                  }`}>
-                    <th className="p-4">Năm</th>
-                    <th className="p-4">Tọa độ</th>
-                    <th className="p-4">Địa điểm</th>
-                    <th className="p-4">Sự kiện chính</th>
-                    <th className="p-4 text-right">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {milestones.map((m) => (
-                    <tr key={m.id} className={`border-b transition-colors ${
-                      isLight ? 'border-stone-100 hover:bg-stone-50/50' : 'border-white/5 hover:bg-white/5'
-                    }`}>
-                      <td className="p-4 font-black">{m.year}</td>
-                      <td className="p-4">
-                        <span className={`font-bold ${isLight ? 'text-slate-800' : 'text-white'}`}>{m.coordinates.name}</span>
-                        {m.coordinates.lat !== undefined && m.coordinates.lng !== undefined ? (
-                          <div className={`text-[10px] mt-0.5 ${isLight ? 'text-slate-500' : 'text-white/40'}`}>
-                            {m.coordinates.lat.toFixed(4)}, {m.coordinates.lng.toFixed(4)}
-                          </div>
-                        ) : (
-                          <div className="text-[10px] text-yellow-500/60 mt-0.5 italic">
-                            Chưa cắm mốc vệ tinh
-                          </div>
-                        )}
-                      </td>
-                      <td className="p-4 font-semibold">{m.location}</td>
-                      <td className={`p-4 max-w-xs truncate ${isLight ? 'text-slate-600' : 'text-white/60'}`}>{m.event}</td>
-                      <td className="p-4 text-right">
-                        <div className="flex justify-end gap-1.5">
-                          <button
-                            onClick={() => { setEditingId(m.id); setMilestoneForm(m); }}
-                            className={`p-2 rounded-lg cursor-pointer transition-colors ${
-                              isLight ? 'bg-stone-100 hover:bg-stone-200 text-slate-700' : 'bg-white/5 hover:bg-white/10 text-white'
-                            }`}
-                            title="Sửa"
-                          >
-                            <Edit3 size={14} />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteMilestone(m.id)}
-                            className={`p-2 rounded-lg cursor-pointer transition-colors ${
-                              isLight ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-red-950/40 text-red-400 hover:bg-red-900/40'
-                            }`}
-                            title="Xóa"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            {/* Search Box */}
+            <div className="relative">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400 pointer-events-none">
+                <Search size={15} />
+              </span>
+              <input
+                type="text"
+                value={journeySearch}
+                onChange={(e) => setJourneySearch(e.target.value)}
+                placeholder="Tìm kiếm mốc hành trình theo năm, địa điểm, sự kiện chính..."
+                className={`w-full pl-10 pr-4 py-2.5 rounded-xl text-xs sm:text-sm border outline-none transition-all ${
+                  isLight
+                    ? 'bg-white border-stone-200 text-slate-800 placeholder-stone-400 focus:border-[#C41E3A]'
+                    : 'bg-[#001020] border-white/10 text-white placeholder-white/30 focus:border-[#D4AF37]'
+                }`}
+              />
             </div>
+
+            {/* List Table */}
+            {(() => {
+              const filtered = milestones.filter(m => {
+                const q = journeySearch.toLowerCase().trim();
+                if (!q) return true;
+                return (
+                  m.year.toString().includes(q) ||
+                  m.location.toLowerCase().includes(q) ||
+                  m.event.toLowerCase().includes(q) ||
+                  (m.coordinates?.name && m.coordinates.name.toLowerCase().includes(q)) ||
+                  (m.significance && m.significance.toLowerCase().includes(q))
+                );
+              });
+
+              return (
+                <div className={`border rounded-2xl overflow-x-auto shadow-sm transition-all ${
+                  isLight ? 'bg-white border-stone-200' : 'bg-[#001020] border border-white/10'
+                }`}>
+                  <table className="w-full text-left text-xs sm:text-sm">
+                    <thead>
+                      <tr className={`border-b font-bold uppercase transition-colors ${
+                        isLight ? 'border-stone-200 bg-stone-50 text-[#C41E3A]' : 'border-white/10 bg-[#001c38]/50 text-[#D4AF37]'
+                      }`}>
+                        <th className="p-4">Năm</th>
+                        <th className="p-4">Tọa độ</th>
+                        <th className="p-4">Địa điểm</th>
+                        <th className="p-4">Sự kiện chính</th>
+                        <th className="p-4 text-right">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filtered.length > 0 ? (
+                        filtered.map((m) => (
+                          <tr key={m.id} className={`border-b transition-colors ${
+                            isLight ? 'border-stone-100 hover:bg-stone-50/50' : 'border-white/5 hover:bg-white/5'
+                          }`}>
+                            <td className="p-4 font-black">{m.year}</td>
+                            <td className="p-4">
+                              <span className={`font-bold ${isLight ? 'text-slate-800' : 'text-white'}`}>{m.coordinates.name}</span>
+                              {m.coordinates.lat !== undefined && m.coordinates.lng !== undefined ? (
+                                <div className={`text-[10px] mt-0.5 ${isLight ? 'text-slate-500' : 'text-white/40'}`}>
+                                  {m.coordinates.lat.toFixed(4)}, {m.coordinates.lng.toFixed(4)}
+                                </div>
+                              ) : (
+                                <div className="text-[10px] text-yellow-500/60 mt-0.5 italic">
+                                  Chưa cắm mốc vệ tinh
+                                </div>
+                              )}
+                            </td>
+                            <td className="p-4 font-semibold">{m.location}</td>
+                            <td className={`p-4 max-w-xs truncate ${isLight ? 'text-slate-600' : 'text-white/60'}`}>{m.event}</td>
+                            <td className="p-4 text-right">
+                              <div className="flex justify-end gap-1.5">
+                                <button
+                                  onClick={() => { setEditingId(m.id); setMilestoneForm(m); }}
+                                  className={`p-2 rounded-lg cursor-pointer transition-colors ${
+                                    isLight ? 'bg-stone-100 hover:bg-stone-200 text-slate-700' : 'bg-white/5 hover:bg-white/10 text-white'
+                                  }`}
+                                  title="Sửa"
+                                >
+                                  <Edit3 size={14} />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteMilestone(m.id)}
+                                  className={`p-2 rounded-lg cursor-pointer transition-colors ${
+                                    isLight ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-red-950/40 text-red-400 hover:bg-red-900/40'
+                                  }`}
+                                  title="Xóa"
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={5} className="p-8 text-center text-stone-400 font-bold">
+                            Không tìm thấy mốc hành trình phù hợp với từ khóa tìm kiếm.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -1150,64 +1162,108 @@ export default function AdminPage() {
               </div>
             )}
 
-            {/* Works List Table */}
-            <div className={`border rounded-2xl overflow-x-auto shadow-sm transition-all ${
-              isLight ? 'bg-white border-stone-200' : 'bg-[#001020] border border-white/10'
-            }`}>
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead>
-                  <tr className={`border-b font-bold uppercase transition-colors ${
-                    isLight ? 'border-stone-200 bg-stone-50 text-[#C41E3A]' : 'border-white/10 bg-[#001c38]/50 text-[#D4AF37]'
-                  }`}>
-                    <th className="p-4">Tác phẩm</th>
-                    <th className="p-4">Thể loại</th>
-                    <th className="p-4">Năm</th>
-                    <th className="p-4">Tóm tắt ngắn</th>
-                    <th className="p-4 text-right">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {works.map((w) => (
-                    <tr key={w.id} className={`border-b transition-colors ${
-                      isLight ? 'border-stone-100 hover:bg-stone-50/50' : 'border-white/5 hover:bg-white/5'
-                    }`}>
-                      <td className={`p-4 font-black ${isLight ? 'text-slate-900' : 'text-white'}`}>{w.title}</td>
-                      <td className="p-4">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                          isLight 
-                            ? 'bg-red-50 text-[#C41E3A] border-red-200' 
-                            : 'bg-red-950/40 text-red-300 border border-red-900/35'
-                        }`}>
-                          {w.category}
-                        </span>
-                      </td>
-                      <td className={`p-4 ${isLight ? 'text-slate-700 font-medium' : 'text-white/70'}`}>{w.year}</td>
-                      <td className={`p-4 max-w-xs truncate ${isLight ? 'text-slate-600' : 'text-white/50'}`}>{w.shortDescription}</td>
-                      <td className="p-4 text-right">
-                        <div className="flex justify-end gap-1.5">
-                          <button
-                            onClick={() => { setEditingId(w.id); setWorkForm(w); }}
-                            className={`p-2 rounded-lg cursor-pointer transition-colors ${
-                              isLight ? 'bg-stone-100 hover:bg-stone-200 text-slate-700' : 'bg-white/5 hover:bg-white/10 text-white'
-                            }`}
-                          >
-                            <Edit3 size={14} />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteWork(w.id)}
-                            className={`p-2 rounded-lg cursor-pointer transition-colors ${
-                              isLight ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-red-950/40 text-red-400 hover:bg-red-900/40'
-                            }`}
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            {/* Search Box */}
+            <div className="relative">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400 pointer-events-none">
+                <Search size={15} />
+              </span>
+              <input
+                type="text"
+                value={worksSearch}
+                onChange={(e) => setWorksSearch(e.target.value)}
+                placeholder="Tìm kiếm tác phẩm theo tên, thể loại, năm sáng tác, nội dung..."
+                className={`w-full pl-10 pr-4 py-2.5 rounded-xl text-xs sm:text-sm border outline-none transition-all ${
+                  isLight
+                    ? 'bg-white border-stone-200 text-slate-800 placeholder-stone-400 focus:border-[#C41E3A]'
+                    : 'bg-[#001020] border-white/10 text-white placeholder-white/30 focus:border-[#D4AF37]'
+                }`}
+              />
             </div>
+
+            {/* Works List Table */}
+            {(() => {
+              const filtered = works.filter(w => {
+                const q = worksSearch.toLowerCase().trim();
+                if (!q) return true;
+                return (
+                  w.title.toLowerCase().includes(q) ||
+                  w.category.toLowerCase().includes(q) ||
+                  w.year.toLowerCase().includes(q) ||
+                  w.shortDescription.toLowerCase().includes(q) ||
+                  w.mainContent.toLowerCase().includes(q) ||
+                  (w.historicalValue && w.historicalValue.toLowerCase().includes(q)) ||
+                  (w.ideologicalValue && w.ideologicalValue.toLowerCase().includes(q))
+                );
+              });
+
+              return (
+                <div className={`border rounded-2xl overflow-x-auto shadow-sm transition-all ${
+                  isLight ? 'bg-white border-stone-200' : 'bg-[#001020] border border-white/10'
+                }`}>
+                  <table className="w-full text-left text-xs sm:text-sm">
+                    <thead>
+                      <tr className={`border-b font-bold uppercase transition-colors ${
+                        isLight ? 'border-stone-200 bg-stone-50 text-[#C41E3A]' : 'border-white/10 bg-[#001c38]/50 text-[#D4AF37]'
+                      }`}>
+                        <th className="p-4">Tác phẩm</th>
+                        <th className="p-4">Thể loại</th>
+                        <th className="p-4">Năm</th>
+                        <th className="p-4">Tóm tắt ngắn</th>
+                        <th className="p-4 text-right">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filtered.length > 0 ? (
+                        filtered.map((w) => (
+                          <tr key={w.id} className={`border-b transition-colors ${
+                            isLight ? 'border-stone-100 hover:bg-stone-50/50' : 'border-white/5 hover:bg-white/5'
+                          }`}>
+                            <td className={`p-4 font-black ${isLight ? 'text-slate-900' : 'text-white'}`}>{w.title}</td>
+                            <td className="p-4">
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                isLight 
+                                  ? 'bg-red-50 text-[#C41E3A] border-red-200' 
+                                  : 'bg-red-950/40 text-red-300 border border-red-900/35'
+                              }`}>
+                                {w.category}
+                              </span>
+                            </td>
+                            <td className={`p-4 ${isLight ? 'text-slate-700 font-medium' : 'text-white/70'}`}>{w.year}</td>
+                            <td className={`p-4 max-w-xs truncate ${isLight ? 'text-slate-600' : 'text-white/50'}`}>{w.shortDescription}</td>
+                            <td className="p-4 text-right">
+                              <div className="flex justify-end gap-1.5">
+                                <button
+                                  onClick={() => { setEditingId(w.id); setWorkForm(w); }}
+                                  className={`p-2 rounded-lg cursor-pointer transition-colors ${
+                                    isLight ? 'bg-stone-100 hover:bg-stone-200 text-slate-700' : 'bg-white/5 hover:bg-white/10 text-white'
+                                  }`}
+                                >
+                                  <Edit3 size={14} />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteWork(w.id)}
+                                  className={`p-2 rounded-lg cursor-pointer transition-colors ${
+                                    isLight ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-red-950/40 text-red-400 hover:bg-red-900/40'
+                                  }`}
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={5} className="p-8 text-center text-stone-400 font-bold">
+                            Không tìm thấy tác phẩm phù hợp với từ khóa tìm kiếm.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -1364,56 +1420,103 @@ export default function AdminPage() {
               </div>
             )}
 
-            {/* Events list */}
-            <div className={`border rounded-2xl overflow-x-auto shadow-sm transition-all ${
-              isLight ? 'bg-white border-stone-200' : 'bg-[#001020] border border-white/10'
-            }`}>
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead>
-                  <tr className={`border-b font-bold uppercase transition-colors ${
-                    isLight ? 'border-stone-200 bg-stone-50 text-[#C41E3A]' : 'border-white/10 bg-[#001c38]/50 text-[#D4AF37]'
-                  }`}>
-                    <th className="p-4">Ngày / Tháng</th>
-                    <th className="p-4">Tiêu đề</th>
-                    <th className="p-4">Danh ngôn nổi bật</th>
-                    <th className="p-4">Sự kiện chính</th>
-                    <th className="p-4 text-right">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {events.map((e) => (
-                    <tr key={e.id} className={`border-b transition-colors ${
-                      isLight ? 'border-stone-100 hover:bg-stone-50/50' : 'border-white/5 hover:bg-white/5'
-                    }`}>
-                      <td className={`p-4 font-black ${isLight ? 'text-[#C41E3A]' : 'text-[#D4AF37]'}`}>Ngày {e.day}/{e.month}</td>
-                      <td className={`p-4 font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{e.title}</td>
-                      <td className={`p-4 italic max-w-xs truncate ${isLight ? 'text-slate-600' : 'text-yellow-100/70'}`}>{e.quote || 'Không có'}</td>
-                      <td className={`p-4 max-w-xs truncate ${isLight ? 'text-slate-500 font-medium' : 'text-white/50'}`}>{e.event}</td>
-                      <td className="p-4 text-right">
-                        <div className="flex justify-end gap-1.5">
-                          <button
-                            onClick={() => { setEditingId(e.id); setEventForm(e); }}
-                            className={`p-2 rounded-lg cursor-pointer transition-colors ${
-                              isLight ? 'bg-stone-100 hover:bg-stone-200 text-slate-700' : 'bg-white/5 hover:bg-white/10 text-white'
-                            }`}
-                          >
-                            <Edit3 size={14} />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteEvent(e.id)}
-                            className={`p-2 rounded-lg cursor-pointer transition-colors ${
-                              isLight ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-red-950/40 text-red-400 hover:bg-red-900/40'
-                            }`}
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            {/* Search Box */}
+            <div className="relative">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400 pointer-events-none">
+                <Search size={15} />
+              </span>
+              <input
+                type="text"
+                value={eventsSearch}
+                onChange={(e) => setEventsSearch(e.target.value)}
+                placeholder="Tìm kiếm sự kiện hoặc danh ngôn (Ví dụ: Ngày 5/7, 'đoàn kết', 'độc lập')..."
+                className={`w-full pl-10 pr-4 py-2.5 rounded-xl text-xs sm:text-sm border outline-none transition-all ${
+                  isLight
+                    ? 'bg-white border-stone-200 text-slate-800 placeholder-slate-400 focus:border-[#C41E3A]'
+                    : 'bg-[#001020] border-white/10 text-white placeholder-white/30 focus:border-[#D4AF37]'
+                }`}
+              />
             </div>
+
+            {/* Events list */}
+            {(() => {
+              const filtered = events.filter(e => {
+                const q = eventsSearch.toLowerCase().trim();
+                if (!q) return true;
+                const dateStr1 = `ngày ${e.day}/${e.month}`;
+                const dateStr2 = `${e.day}/${e.month}`;
+                const dateStr3 = `tháng ${e.month}`;
+                return (
+                  e.title.toLowerCase().includes(q) ||
+                  e.event.toLowerCase().includes(q) ||
+                  (e.quote && e.quote.toLowerCase().includes(q)) ||
+                  (e.reflection && e.reflection.toLowerCase().includes(q)) ||
+                  dateStr1.includes(q) ||
+                  dateStr2.includes(q) ||
+                  dateStr3.includes(q)
+                );
+              });
+
+              return (
+                <div className={`border rounded-2xl overflow-x-auto shadow-sm transition-all ${
+                  isLight ? 'bg-white border-stone-200' : 'bg-[#001020] border border-white/10'
+                }`}>
+                  <table className="w-full text-left text-xs sm:text-sm">
+                    <thead>
+                      <tr className={`border-b font-bold uppercase transition-colors ${
+                        isLight ? 'border-stone-200 bg-stone-50 text-[#C41E3A]' : 'border-white/10 bg-[#001c38]/50 text-[#D4AF37]'
+                      }`}>
+                        <th className="p-4">Ngày / Tháng</th>
+                        <th className="p-4">Tiêu đề</th>
+                        <th className="p-4">Danh ngôn nổi bật</th>
+                        <th className="p-4">Sự kiện chính</th>
+                        <th className="p-4 text-right">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filtered.length > 0 ? (
+                        filtered.map((e) => (
+                          <tr key={e.id} className={`border-b transition-colors ${
+                            isLight ? 'border-stone-100 hover:bg-stone-50/50' : 'border-white/5 hover:bg-white/5'
+                          }`}>
+                            <td className={`p-4 font-black ${isLight ? 'text-[#C41E3A]' : 'text-[#D4AF37]'}`}>Ngày {e.day}/{e.month}</td>
+                            <td className={`p-4 font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{e.title}</td>
+                            <td className={`p-4 italic max-w-xs truncate ${isLight ? 'text-slate-600' : 'text-yellow-100/70'}`}>{e.quote || 'Không có'}</td>
+                            <td className={`p-4 max-w-xs truncate ${isLight ? 'text-slate-500 font-medium' : 'text-white/50'}`}>{e.event}</td>
+                            <td className="p-4 text-right">
+                              <div className="flex justify-end gap-1.5">
+                                <button
+                                  onClick={() => { setEditingId(e.id); setEventForm(e); }}
+                                  className={`p-2 rounded-lg cursor-pointer transition-colors ${
+                                    isLight ? 'bg-stone-100 hover:bg-stone-200 text-slate-700' : 'bg-white/5 hover:bg-white/10 text-white'
+                                  }`}
+                                >
+                                  <Edit3 size={14} />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteEvent(e.id)}
+                                  className={`p-2 rounded-lg cursor-pointer transition-colors ${
+                                    isLight ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-red-950/40 text-red-400 hover:bg-red-900/40'
+                                  }`}
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={5} className="p-8 text-center text-stone-400 font-bold">
+                            Không tìm thấy sự kiện nào phù hợp với từ khóa tìm kiếm.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -1546,72 +1649,343 @@ export default function AdminPage() {
               </div>
             )}
 
-            {/* Videos List table view */}
-            <div className={`border rounded-2xl overflow-x-auto shadow-sm transition-all ${
-              isLight ? 'bg-white border-stone-200' : 'bg-[#001020] border border-white/10'
-            }`}>
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead>
-                  <tr className={`border-b font-bold uppercase transition-colors ${
-                    isLight ? 'border-stone-200 bg-stone-50 text-[#C41E3A]' : 'border-white/10 bg-[#001c38]/50 text-[#D4AF37]'
-                  }`}>
-                    <th className="p-4">Chuyên mục</th>
-                    <th className="p-4">Tiêu đề Video</th>
-                    <th className="p-4">Mô tả tư liệu</th>
-                    <th className="p-4">Đường dẫn YouTube</th>
-                    <th className="p-4 text-right">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {videos.length > 0 ? (
-                    videos.map((v) => (
-                      <tr key={v.id} className={`border-b transition-colors ${
-                        isLight ? 'border-stone-100 hover:bg-stone-50/50' : 'border-white/5 hover:bg-white/5'
-                      }`}>
-                        <td className="p-4">
-                          <span className={`px-2 py-0.5 text-[10px] font-bold rounded-md ${
-                            isLight ? 'bg-stone-100 text-slate-700' : 'bg-white/5 text-white/80'
-                          }`}>
-                            {v.category}
-                          </span>
-                        </td>
-                        <td className={`p-4 font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{v.title}</td>
-                        <td className={`p-4 max-w-xs truncate ${isLight ? 'text-slate-500 font-medium' : 'text-white/50'}`}>{v.description || 'Không có mô tả'}</td>
-                        <td className="p-4 font-mono text-[10px] text-blue-500 hover:underline max-w-[200px] truncate">
-                          <a href={v.youtubeUrl} target="_blank" rel="noopener noreferrer">{v.youtubeUrl}</a>
-                        </td>
-                        <td className="p-4 text-right">
-                          <div className="flex justify-end gap-1.5">
-                            <button
-                              onClick={() => { setEditingId(v.id); setVideoForm(v); setIsAddingNew(false); }}
-                              className={`p-2 rounded-lg cursor-pointer transition-colors ${
-                                isLight ? 'bg-stone-100 hover:bg-stone-200 text-slate-700' : 'bg-white/5 hover:bg-white/10 text-white'
-                              }`}
-                            >
-                              <Edit3 size={14} />
-                            </button>
-                            <button
-                              onClick={() => handleDeleteVideo(v.id)}
-                              className={`p-2 rounded-lg cursor-pointer transition-colors ${
-                                isLight ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-red-950/40 text-red-400 hover:bg-red-900/40'
-                              }`}
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={5} className="p-8 text-center text-stone-400 font-bold">
-                        Chưa có video nào trong thư viện. Vui lòng bấm "Thêm Video mới" ở trên để bổ sung.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+            {/* Search Box */}
+            <div className="relative">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400 pointer-events-none">
+                <Search size={15} />
+              </span>
+              <input
+                type="text"
+                value={videosSearch}
+                onChange={(e) => setVideosSearch(e.target.value)}
+                placeholder="Tìm kiếm video theo tiêu đề, chuyên mục, mô tả tóm tắt..."
+                className={`w-full pl-10 pr-4 py-2.5 rounded-xl text-xs sm:text-sm border outline-none transition-all ${
+                  isLight
+                    ? 'bg-white border-stone-200 text-slate-800 placeholder-slate-400 focus:border-[#C41E3A]'
+                    : 'bg-[#001020] border-white/10 text-white placeholder-white/30 focus:border-[#D4AF37]'
+                }`}
+              />
             </div>
+
+            {/* Videos List table view */}
+            {(() => {
+              const filtered = videos.filter(v => {
+                const q = videosSearch.toLowerCase().trim();
+                if (!q) return true;
+                return (
+                  v.title.toLowerCase().includes(q) ||
+                  v.category.toLowerCase().includes(q) ||
+                  (v.description && v.description.toLowerCase().includes(q))
+                );
+              });
+
+              return (
+                <div className={`border rounded-2xl overflow-x-auto shadow-sm transition-all ${
+                  isLight ? 'bg-white border-stone-200' : 'bg-[#001020] border border-white/10'
+                }`}>
+                  <table className="w-full text-left text-xs sm:text-sm">
+                    <thead>
+                      <tr className={`border-b font-bold uppercase transition-colors ${
+                        isLight ? 'border-stone-200 bg-stone-50 text-[#C41E3A]' : 'border-white/10 bg-[#001c38]/50 text-[#D4AF37]'
+                      }`}>
+                        <th className="p-4">Chuyên mục</th>
+                        <th className="p-4">Tiêu đề Video</th>
+                        <th className="p-4">Mô tả tư liệu</th>
+                        <th className="p-4">Đường dẫn YouTube</th>
+                        <th className="p-4 text-right">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filtered.length > 0 ? (
+                        filtered.map((v) => (
+                          <tr key={v.id} className={`border-b transition-colors ${
+                            isLight ? 'border-stone-100 hover:bg-stone-50/50' : 'border-white/5 hover:bg-white/5'
+                          }`}>
+                            <td className="p-4">
+                              <span className={`px-2 py-0.5 text-[10px] font-bold rounded-md ${
+                                isLight ? 'bg-stone-100 text-slate-700' : 'bg-white/5 text-white/80'
+                              }`}>
+                                {v.category}
+                              </span>
+                            </td>
+                            <td className={`p-4 font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{v.title}</td>
+                            <td className={`p-4 max-w-xs truncate ${isLight ? 'text-slate-500 font-medium' : 'text-white/50'}`}>{v.description || 'Không có mô tả'}</td>
+                            <td className="p-4 font-mono text-[10px] text-blue-500 hover:underline max-w-[200px] truncate">
+                              <a href={v.youtubeUrl} target="_blank" rel="noopener noreferrer">{v.youtubeUrl}</a>
+                            </td>
+                            <td className="p-4 text-right">
+                              <div className="flex justify-end gap-1.5">
+                                <button
+                                  onClick={() => { setEditingId(v.id); setVideoForm(v); setIsAddingNew(false); }}
+                                  className={`p-2 rounded-lg cursor-pointer transition-colors ${
+                                    isLight ? 'bg-stone-100 hover:bg-stone-200 text-slate-700' : 'bg-white/5 hover:bg-white/10 text-white'
+                                  }`}
+                                >
+                                  <Edit3 size={14} />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteVideo(v.id)}
+                                  className={`p-2 rounded-lg cursor-pointer transition-colors ${
+                                    isLight ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-red-950/40 text-red-400 hover:bg-red-900/40'
+                                  }`}
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={5} className="p-8 text-center text-stone-400 font-bold">
+                            Không tìm thấy video nào phù hợp với từ khóa tìm kiếm.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })()}
+          </div>
+        )}
+
+        {/* TAB 6: GALLERY TIMELINE CRUD EDITOR */}
+        {activeTab === 'gallery' && (
+          <div className="space-y-6 animate-fadeIn">
+            <div className={`flex justify-between items-center p-4 rounded-2xl border transition-all ${
+              isLight ? 'bg-amber-50/50 border-amber-200' : 'bg-[#001c38]/60 border border-white/5'
+            }`}>
+              <div>
+                <h3 className={`text-sm font-bold ${isLight ? 'text-[#C41E3A]' : 'text-[#D4AF37]'}`}>Danh sách Ảnh Tư Liệu Timeline</h3>
+                <p className={`text-xs ${isLight ? 'text-slate-600' : 'text-white/50'}`}>Quản lý ảnh tư liệu lịch sử liên kết với từng thời kỳ hoạt động cách mạng của Bác.</p>
+              </div>
+              {!isAddingNew && !editingId && (
+                <button
+                  onClick={() => { setIsAddingNew(true); setGalleryForm({ period: 'Thời niên thiếu (1890 - 1911)', status: 'approved' }); }}
+                  className={`px-4 py-2 font-black rounded-xl text-xs uppercase tracking-wider flex items-center gap-1 cursor-pointer shadow-md ${
+                    isLight ? 'bg-[#C41E3A] hover:bg-[#9E1B32] text-white' : 'bg-[#D4AF37] text-[#001529]'
+                  }`}
+                >
+                  <Plus size={14} />
+                  <span>Thêm Ảnh Mới</span>
+                </button>
+              )}
+            </div>
+
+            {/* Form Editor for adding / editing */}
+            {(isAddingNew || editingId) && (
+              <div className={`border rounded-3xl p-6 space-y-4 shadow-xl transition-all ${
+                isLight ? 'bg-white border-amber-500/25 text-slate-800' : 'bg-[#002244] border border-[#D4AF37]/40 text-white'
+              }`}>
+                <h4 className={`text-base font-bold ${isLight ? 'text-[#C41E3A]' : 'text-[#D4AF37]'}`}>
+                  {editingId ? "Cập nhật tư liệu ảnh" : "Thêm ảnh tư liệu mới"}
+                </h4>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="sm:col-span-2">
+                    <label className={`block text-xs mb-1 ${isLight ? 'text-slate-600' : 'text-white/60'}`}>Tiêu đề ảnh / Sự kiện gắn liền</label>
+                    <input
+                      type="text"
+                      placeholder="Ví dụ: Bác Hồ đọc Tuyên ngôn Độc lập"
+                      value={galleryForm.title || ''}
+                      onChange={(e) => setGalleryForm({ ...galleryForm, title: e.target.value })}
+                      className={`w-full border rounded-xl py-2.5 px-3 text-xs outline-none ${
+                        isLight ? 'bg-stone-50 border-stone-200 text-slate-800 focus:bg-white focus:border-[#C41E3A]' : 'bg-[#001020] border-white/10 text-white'
+                      }`}
+                    />
+                  </div>
+                  <div>
+                    <label className={`block text-xs mb-1 ${isLight ? 'text-slate-600' : 'text-white/60'}`}>Năm (Ví dụ: 1945)</label>
+                    <input
+                      type="text"
+                      placeholder="Ví dụ: 1945"
+                      value={galleryForm.year || ''}
+                      onChange={(e) => setGalleryForm({ ...galleryForm, year: e.target.value })}
+                      className={`w-full border rounded-xl py-2.5 px-3 text-xs outline-none ${
+                        isLight ? 'bg-stone-50 border-stone-200 text-slate-800 focus:bg-white focus:border-[#C41E3A]' : 'bg-[#001020] border-white/10 text-white'
+                      }`}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className={`block text-xs mb-1 ${isLight ? 'text-slate-600' : 'text-white/60'}`}>Thời kỳ lịch sử</label>
+                    <select
+                      value={galleryForm.period || 'Thời niên thiếu (1890 - 1911)'}
+                      onChange={(e) => setGalleryForm({ ...galleryForm, period: e.target.value })}
+                      className={`w-full border rounded-xl py-2.5 px-3 text-xs outline-none ${
+                        isLight ? 'bg-stone-50 border-stone-200 text-slate-800 focus:bg-white focus:border-[#C41E3A]' : 'bg-[#001020] border-white/10 text-white'
+                      }`}
+                    >
+                      <option value="Thời niên thiếu (1890 - 1911)">Thời niên thiếu (1890 - 1911)</option>
+                      <option value="Tìm đường cứu nước (1911 - 1920)">Tìm đường cứu nước (1911 - 1920)</option>
+                      <option value="Hoạt động quốc tế (1920 - 1941)">Hoạt động quốc tế (1920 - 1941)</option>
+                      <option value="Kháng chiến & Độc lập (1941 - 1954)">Kháng chiến & Độc lập (1941 - 1954)</option>
+                      <option value="Xây dựng Tổ quốc (1954 - 1969)">Xây dựng Tổ quốc (1954 - 1969)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className={`block text-xs mb-1 ${isLight ? 'text-slate-600' : 'text-white/60'}`}>Link ảnh tư liệu hiển thị (URL)</label>
+                    <input
+                      type="text"
+                      placeholder="Dán link ảnh từ Unsplash hoặc Wikipedia..."
+                      value={galleryForm.imageUrl || ''}
+                      onChange={(e) => setGalleryForm({ ...galleryForm, imageUrl: e.target.value })}
+                      className={`w-full border rounded-xl py-2.5 px-3 text-xs outline-none ${
+                        isLight ? 'bg-stone-50 border-stone-200 text-slate-800 focus:bg-white focus:border-[#C41E3A]' : 'bg-[#001020] border-white/10 text-white'
+                      }`}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className={`block text-xs mb-1 ${isLight ? 'text-slate-600' : 'text-white/60'}`}>Mô tả bối cảnh lịch sử chi tiết</label>
+                  <textarea
+                    placeholder="Nhập bối cảnh, ý nghĩa, nội dung chi tiết xung quanh bức ảnh..."
+                    value={galleryForm.description || ''}
+                    rows={4}
+                    onChange={(e) => setGalleryForm({ ...galleryForm, description: e.target.value })}
+                    className={`w-full border rounded-xl py-2.5 px-3 text-xs outline-none ${
+                      isLight ? 'bg-stone-50 border-stone-200 text-slate-800 focus:bg-white focus:border-[#C41E3A]' : 'bg-[#001020] border-white/10 text-white'
+                    }`}
+                  />
+                </div>
+
+                {/* Submit / Cancel form action */}
+                <div className="flex justify-end gap-2 pt-2 border-t border-stone-200 dark:border-white/5">
+                  <button
+                    onClick={() => { setIsAddingNew(false); setEditingId(null); setGalleryForm({}); }}
+                    className={`px-4 py-2 border rounded-xl text-xs font-bold ${
+                      isLight ? 'bg-stone-50 hover:bg-stone-100 border-stone-200 text-slate-700' : 'bg-white/5 border border-white/10 text-white'
+                    }`}
+                  >
+                    Hủy bỏ
+                  </button>
+                  <button
+                    onClick={editingId ? handleSaveEditGallery : handleAddGallery}
+                    className={`px-5 py-2 font-black rounded-xl text-xs uppercase flex items-center gap-1.5 cursor-pointer ${
+                      isLight ? 'bg-[#C41E3A] hover:bg-[#9E1B32] text-white shadow-sm' : 'bg-[#D4AF37] hover:bg-yellow-400 text-[#001529]'
+                    }`}
+                  >
+                    <Check size={14} />
+                    <span>Lưu ảnh tư liệu</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Search Box */}
+            <div className="relative">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400 pointer-events-none">
+                <Search size={15} />
+              </span>
+              <input
+                type="text"
+                value={gallerySearch}
+                onChange={(e) => setGallerySearch(e.target.value)}
+                placeholder="Tìm kiếm ảnh tư liệu theo năm, thời kỳ lịch sử, sự kiện..."
+                className={`w-full pl-10 pr-4 py-2.5 rounded-xl text-xs sm:text-sm border outline-none transition-all ${
+                  isLight
+                    ? 'bg-white border-stone-200 text-slate-800 placeholder-slate-400 focus:border-[#C41E3A]'
+                    : 'bg-[#001020] border-white/10 text-white placeholder-white/30 focus:border-[#D4AF37]'
+                }`}
+              />
+            </div>
+
+            {/* Photo List table */}
+            {(() => {
+              const filtered = gallery.filter(item => {
+                const q = gallerySearch.toLowerCase().trim();
+                if (!q) return true;
+                return (
+                  item.title.toLowerCase().includes(q) ||
+                  item.year.toLowerCase().includes(q) ||
+                  item.period.toLowerCase().includes(q) ||
+                  item.description.toLowerCase().includes(q)
+                );
+              });
+
+              return (
+                <div className={`border rounded-2xl overflow-x-auto shadow-sm transition-all ${
+                  isLight ? 'bg-white border-stone-200' : 'bg-[#001020] border border-white/10'
+                }`}>
+                  <table className="w-full text-left text-xs sm:text-sm">
+                    <thead>
+                      <tr className={`border-b font-bold uppercase transition-colors ${
+                        isLight ? 'border-stone-200 bg-stone-50 text-[#C41E3A]' : 'border-white/10 bg-[#001c38]/50 text-[#D4AF37]'
+                      }`}>
+                        <th className="p-4 w-20">Ảnh</th>
+                        <th className="p-4 w-16">Năm</th>
+                        <th className="p-4">Thời kỳ lịch sử</th>
+                        <th className="p-4">Tiêu đề ảnh / Sự kiện</th>
+                        <th className="p-4">Bối cảnh lịch sử</th>
+                        <th className="p-4 text-right">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filtered.length > 0 ? (
+                        filtered.map((item) => (
+                          <tr key={item.id} className={`border-b transition-colors ${
+                            isLight ? 'border-stone-100 hover:bg-stone-50/50' : 'border-white/5 hover:bg-white/5'
+                          }`}>
+                            <td className="p-4">
+                              <div className="w-12 h-12 rounded-lg overflow-hidden bg-black/10 border border-stone-200 dark:border-white/5">
+                                <img
+                                  src={item.imageUrl}
+                                  alt={item.title}
+                                  referrerPolicy="no-referrer"
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                            </td>
+                            <td className="p-4 font-black text-slate-900 dark:text-white">{item.year}</td>
+                            <td className="p-4">
+                              <span className={`px-2.5 py-0.5 text-[9px] font-black uppercase rounded ${
+                                isLight ? 'bg-amber-100 text-amber-800' : 'bg-[#D4AF37]/15 text-[#D4AF37]'
+                              }`}>
+                                {item.period.split(' (')[0]}
+                              </span>
+                            </td>
+                            <td className={`p-4 font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{item.title}</td>
+                            <td className={`p-4 max-w-xs truncate ${isLight ? 'text-slate-500 font-medium' : 'text-white/50'}`}>{item.description}</td>
+                            <td className="p-4 text-right">
+                              <div className="flex justify-end gap-1.5">
+                                <button
+                                  onClick={() => { setEditingId(item.id); setGalleryForm(item); setIsAddingNew(false); }}
+                                  className={`p-2 rounded-lg cursor-pointer transition-colors ${
+                                    isLight ? 'bg-stone-100 hover:bg-stone-200 text-slate-700' : 'bg-white/5 hover:bg-white/10 text-white'
+                                  }`}
+                                  title="Chỉnh sửa"
+                                >
+                                  <Edit3 size={14} />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteGallery(item.id)}
+                                  className={`p-2 rounded-lg cursor-pointer transition-colors ${
+                                    isLight ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-red-950/40 text-red-400 hover:bg-red-900/40'
+                                  }`}
+                                  title="Xóa"
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={6} className="p-8 text-center text-stone-400 font-bold">
+                            Không tìm thấy ảnh tư liệu nào phù hợp với từ khóa tìm kiếm.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })()}
           </div>
         )}
 

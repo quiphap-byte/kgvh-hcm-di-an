@@ -53,7 +53,11 @@ export default function WorksPage() {
 
       {/* Title & Introductory Section */}
       <div className="max-w-7xl mx-auto pt-10 pb-6 text-center sm:text-left">
-        <h1 className={`text-3xl sm:text-4xl font-extrabold font-serif mt-3 ${
+        <div className="flex items-center justify-center sm:justify-start gap-2 mb-1.5">
+          <Library size={18} className={isLight ? 'text-[#C41E3A]' : 'text-[#D4AF37]'} />
+          <span className={`text-xs font-black uppercase tracking-widest ${isLight ? 'text-amber-800' : 'text-[#D4AF37]'}`}>Kệ sách di sản số 3D</span>
+        </div>
+        <h1 className={`text-3xl sm:text-4xl font-extrabold font-serif ${
           isLight ? 'text-[#C41E3A]' : 'text-white'
         }`}>
           Tác Phẩm Tiêu Biểu Của Chủ Tịch Hồ Chí Minh
@@ -67,7 +71,7 @@ export default function WorksPage() {
 
       {/* Control Filters & Search Bar */}
       <div className={`max-w-7xl mx-auto mb-8 p-4 rounded-2xl flex flex-col md:flex-row gap-4 items-center justify-between border ${
-        isLight ? 'bg-white border-amber-500/15 shadow-sm shadow-amber-900/5' : 'bg-[#001c38]/60 border border-white/10'
+        isLight ? 'bg-[#FCFBF7] border-amber-500/15 shadow-sm shadow-amber-900/5' : 'bg-[#001c38]/60 border border-white/10'
       }`}>
         {/* Category filter buttons */}
         <div className="flex flex-wrap gap-2 w-full md:w-auto">
@@ -122,7 +126,7 @@ export default function WorksPage() {
           </div>
         ) : (
           <div className={`text-center py-24 border rounded-3xl ${
-            isLight ? 'bg-white border-amber-500/15 text-slate-500' : 'bg-[#001020] border border-white/5 text-white/40'
+            isLight ? 'bg-[#FCFBF7] border-amber-500/15 text-slate-500' : 'bg-[#001020] border border-white/5 text-white/40'
           }`}>
             <BookOpen className={`mx-auto mb-3 ${isLight ? 'text-slate-350' : 'text-white/10'}`} size={48} />
             <p>Không tìm thấy tác phẩm nào phù hợp với từ khóa hoặc danh mục lựa chọn.</p>

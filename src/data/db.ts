@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { JourneyMilestone, OutstandingWork, DailyEvent, QuizQuestion, Badge, UserQuizScore, VideoItem } from '../types';
-import { initialMilestones, initialWorks, initialDailyEvents, initialQuizzes, initialBadges } from './seedData';
+import { JourneyMilestone, OutstandingWork, DailyEvent, QuizQuestion, Badge, UserQuizScore, VideoItem, GalleryTimelineItem } from '../types';
+import { initialMilestones, initialWorks, initialDailyEvents, initialQuizzes, initialBadges, initialGallery } from './seedData';
 import { db } from '../lib/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 
@@ -16,6 +16,7 @@ const KEY_QUIZZES = 'hcm_quizzes';
 const KEY_BADGES = 'hcm_badges';
 const KEY_SCORES = 'hcm_scores';
 const KEY_VIDEOS = 'hcm_videos';
+const KEY_GALLERY = 'hcm_gallery';
 
 const initialVideos: VideoItem[] = [
   {
@@ -107,6 +108,9 @@ export function initializeDB() {
   if (!localStorage.getItem(KEY_QUIZZES)) {
     localStorage.setItem(KEY_QUIZZES, JSON.stringify(initialQuizzes));
   }
+  if (!localStorage.getItem(KEY_GALLERY)) {
+    localStorage.setItem(KEY_GALLERY, JSON.stringify(initialGallery));
+  }
   if (!localStorage.getItem(KEY_BADGES)) {
     localStorage.setItem(KEY_BADGES, JSON.stringify(initialBadges));
   }
@@ -135,6 +139,7 @@ export async function syncWithFirestore() {
       { key: KEY_BADGES, docName: 'badges', initial: initialBadges },
       { key: KEY_SCORES, docName: 'scores', initial: [] as any[] },
       { key: KEY_VIDEOS, docName: 'videos', initial: initialVideos },
+      { key: KEY_GALLERY, docName: 'gallery', initial: initialGallery },
     ];
 
     let anyChanged = false;
@@ -292,6 +297,7 @@ export function resetAllData() {
   localStorage.setItem(KEY_BADGES, JSON.stringify(initialBadges));
   localStorage.setItem(KEY_SCORES, JSON.stringify([]));
   localStorage.setItem(KEY_VIDEOS, JSON.stringify(initialVideos));
+  localStorage.setItem(KEY_GALLERY, JSON.stringify(initialGallery));
   
   // Clear Firestore to defaults as well
   setDoc(doc(db, 'hcm_data', 'milestones'), { list: initialMilestones }).catch(() => {});
@@ -301,6 +307,7 @@ export function resetAllData() {
   setDoc(doc(db, 'hcm_data', 'badges'), { list: initialBadges }).catch(() => {});
   setDoc(doc(db, 'hcm_data', 'scores'), { list: [] }).catch(() => {});
   setDoc(doc(db, 'hcm_data', 'videos'), { list: initialVideos }).catch(() => {});
+  setDoc(doc(db, 'hcm_data', 'gallery'), { list: initialGallery }).catch(() => {});
 }
 
 // VIDEOS API
@@ -315,5 +322,20 @@ export function saveVideos(data: VideoItem[]) {
   localStorage.setItem(KEY_VIDEOS, JSON.stringify(data));
   setDoc(doc(db, 'hcm_data', 'videos'), { list: data }).catch(err => {
     console.error('Lỗi lưu videos vào Firestore:', err);
+  });
+}
+
+// GALLERY API
+export function getGallery(includeDrafts = false): GalleryTimelineItem[] {
+  const raw = localStorage.getItem(KEY_GALLERY);
+  const data: GalleryTimelineItem[] = raw ? JSON.parse(raw) : [];
+  if (includeDrafts) return data;
+  return data.filter(item => item.status === 'approved');
+}
+
+export function saveGallery(data: GalleryTimelineItem[]) {
+  localStorage.setItem(KEY_GALLERY, JSON.stringify(data));
+  setDoc(doc(db, 'hcm_data', 'gallery'), { list: data }).catch(err => {
+    console.error('Lỗi lưu gallery vào Firestore:', err);
   });
 }

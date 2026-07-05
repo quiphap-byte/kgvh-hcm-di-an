@@ -94,7 +94,7 @@ export default function VideosPage() {
                         ? 'bg-[#C41E3A] border-[#C41E3A] text-white shadow-md shadow-red-950/20'
                         : 'bg-[#D4AF37] border-[#D4AF37] text-[#001020] font-black shadow-lg shadow-yellow-950/20'
                       : isLight
-                        ? 'bg-white hover:bg-stone-50 text-slate-700 border-stone-200'
+                        ? 'bg-[#FCFBF7] hover:bg-stone-50 text-slate-700 border-stone-200'
                         : 'bg-white/5 hover:bg-white/10 text-white/80 border-transparent'
                   }`}
                 >
@@ -115,7 +115,7 @@ export default function VideosPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               className={`w-full pl-10 pr-4 py-2.5 rounded-xl text-xs outline-none border transition-all ${
                 isLight
-                  ? 'bg-white border-stone-200 text-slate-800 focus:border-[#C41E3A]/40'
+                  ? 'bg-[#FCFBF7] border-stone-200 text-slate-800 focus:border-[#C41E3A]/40'
                   : 'bg-white/5 border-transparent text-white focus:border-[#D4AF37]/40 focus:bg-white/10'
               }`}
             />
@@ -139,7 +139,7 @@ export default function VideosPage() {
                 key={video.id}
                 className={`group border rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-md ${
                   isLight
-                    ? 'bg-white border-stone-200 hover:border-[#C41E3A]/30 hover:shadow-lg'
+                    ? 'bg-[#FCFBF7] border-stone-200 hover:border-[#C41E3A]/30 hover:shadow-lg'
                     : 'bg-gradient-to-b from-[#002244] to-[#001020] border-white/10 hover:border-[#D4AF37]/40 hover:shadow-2xl'
                 }`}
               >
@@ -163,7 +163,7 @@ export default function VideosPage() {
                     {/* Category Label Overlay */}
                     <div className="absolute top-3 left-3">
                       <span className={`text-[9px] uppercase font-black tracking-wider px-2 py-0.5 rounded shadow ${
-                        isLight ? 'bg-white text-slate-800' : 'bg-[#001020] text-white'
+                        isLight ? 'bg-[#FCFBF7] text-slate-800' : 'bg-[#001020] text-white'
                       }`}>
                         {video.category}
                       </span>
@@ -206,7 +206,7 @@ export default function VideosPage() {
         </div>
       ) : (
         <div className={`text-center py-20 border rounded-3xl transition-all ${
-          isLight ? 'bg-white border-stone-200 shadow-sm text-slate-400' : 'bg-[#001020] border-white/5 text-white/40'
+          isLight ? 'bg-[#FCFBF7] border-stone-200 shadow-sm text-slate-400' : 'bg-[#001020] border-white/5 text-white/40'
         }`}>
           <Video className={`mx-auto mb-3 opacity-30`} size={48} />
           <p className="font-extrabold text-sm">Không tìm thấy video nào khớp với điều kiện tìm kiếm.</p>
@@ -227,7 +227,7 @@ export default function VideosPage() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 15 }}
               className={`w-full max-w-4xl rounded-3xl overflow-hidden border flex flex-col shadow-2xl ${
-                isLight ? 'bg-white border-stone-200' : 'bg-[#001020] border-white/10'
+                isLight ? 'bg-[#FCFBF7] border-stone-200' : 'bg-[#001020] border-white/10'
               }`}
             >
               {/* Modal Header */}

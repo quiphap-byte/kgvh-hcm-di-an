@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { JourneyMilestone, OutstandingWork, DailyEvent, QuizQuestion, Badge } from '../types';
+import { JourneyMilestone, OutstandingWork, DailyEvent, QuizQuestion, Badge, GalleryTimelineItem } from '../types';
 import { rawJourneyCSV } from './journey_csv';
 import { csvRawEvents } from './csvEvents';
 
@@ -594,3 +594,77 @@ export const initialBadges: Badge[] = [
     icon: "CalendarRange"
   }
 ];
+
+export const initialGallery: GalleryTimelineItem[] = [
+  {
+    id: "g1",
+    year: "1890",
+    title: "Làng Sen quê nội Chủ tịch Hồ Chí Minh",
+    description: "Ngôi nhà tranh đơn sơ tại Kim Liên, Nam Đàn, Nghệ An - nơi sinh ra và nuôi dưỡng tâm hồn yêu nước, thương dân sâu sắc của cậu bé Nguyễn Sinh Cung trước khi bước vào hành trình cách mạng vĩ đại của cả dân tộc.",
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/5/52/Nh%C3%A0_B%C3%A1ch_H%E1%BB%93_Kim_Li%C3%AAn.jpg",
+    period: "Thời niên thiếu (1890 - 1911)",
+    status: "approved",
+    createdAt: "2026-01-01T00:00:00.000Z"
+  },
+  {
+    id: "g2",
+    year: "1911",
+    title: "Bến Nhà Rồng - Ra đi tìm đường cứu nước",
+    description: "Từ bến cảng Nhà Rồng (Sài Gòn), người thanh niên yêu nước Nguyễn Tất Thành lấy tên Văn Ba, lên con tàu buôn Amiral Latouche-Tréville ra đi tìm đường cứu nước với khát vọng tự do cháy bỏng cho đồng bào.",
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/3/30/Portrait_of_Nguyen_Ai_Quoc_in_Paris_1921.jpg",
+    period: "Tìm đường cứu nước (1911 - 1920)",
+    status: "approved",
+    createdAt: "2026-01-02T00:00:00.000Z"
+  },
+  {
+    id: "g3",
+    year: "1920",
+    title: "Sáng lập Đảng Cộng sản Pháp tại Đại hội Tours",
+    description: "Nguyễn Ái Quốc phát biểu đầy sức thuyết phục tại Đại hội đại biểu toàn quốc lần thứ XVIII của Đảng Xã hội Pháp ở Tours, tháng 12 năm 1920, quyết định bỏ phiếu tán thành gia nhập Quốc tế Cộng sản.",
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/7/7b/Nguyen_Ai_Quoc_at_the_Tours_Congress.jpg",
+    period: "Hoạt động quốc tế (1920 - 1941)",
+    status: "approved",
+    createdAt: "2026-01-03T00:00:00.000Z"
+  },
+  {
+    id: "g4",
+    year: "1941",
+    title: "Lãnh tụ Nguyễn Ái Quốc trở về nước tại Pác Bó",
+    description: "Sau 30 năm hoạt động cách mạng ở hải ngoại, Người trở về Cao Bằng năm 1941, sống tại hang Pác Bó chỉ đạo phong trào trong nước, trực tiếp lãnh đạo chuẩn bị Tổng khởi nghĩa Cách mạng Tháng Tám.",
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/2/25/H%E1%BB%93_Ch%C3%AD_Minh_v%C3%A0_v%C3%B5_Nguy%C3%AAn_Gi%C3%A1p.jpg",
+    period: "Kháng chiến & Độc lập (1941 - 1954)",
+    status: "approved",
+    createdAt: "2026-01-04T00:00:00.000Z"
+  },
+  {
+    id: "g5",
+    year: "1945",
+    title: "Đọc Tuyên ngôn Độc lập khai sinh nước Việt Nam mới",
+    description: "Chủ tịch Hồ Chí Minh đứng trên đài danh dự tại Quảng trường Ba Đình lịch sử vào ngày 2/9/1945, dõng dạc đọc bản Tuyên ngôn Độc lập, tuyên bố với toàn thể thế giới sự ra đời của nước Việt Nam Dân chủ Cộng hòa.",
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/b/b8/Ho_Chi_Minh_reading_the_Declaration_of_Independence_1945.jpg",
+    period: "Kháng chiến & Độc lập (1941 - 1954)",
+    status: "approved",
+    createdAt: "2026-01-05T00:00:00.000Z"
+  },
+  {
+    id: "g6",
+    year: "1950",
+    title: "Chỉ đạo Chiến dịch Biên giới Thu Đông",
+    description: "Hình ảnh lịch sử khắc ghi Bác Hồ trực tiếp lên mặt trận chỉ đạo, quan sát trận địa tại núi Báo Đông. Lối sống giản dị, gần gũi chiến sĩ của Người truyền ngọn lửa chiến thắng hào hùng cho toàn quân.",
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/0/02/Ho_Chi_Minh_in_the_border_campaign_1950.jpg",
+    period: "Kháng chiến & Độc lập (1941 - 1954)",
+    status: "approved",
+    createdAt: "2026-01-06T00:00:00.000Z"
+  },
+  {
+    id: "g7",
+    year: "1965",
+    title: "Soạn thảo Di chúc thiêng liêng tại Nhà sàn",
+    description: "Nhà lãnh tụ kiệt xuất viết bức thông điệp lịch sử dặn dò muôn đời sau tại chiếc bàn gỗ mộc mạc bên trong căn nhà sàn gỗ Phủ Chủ tịch, thể hiện tinh thần cách mạng tối cao và nhân sinh quan vô ngã vì dân vì nước.",
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/44/Ho_Chi_Minh_writing_at_his_desk.jpg",
+    period: "Xây dựng Tổ quốc (1954 - 1969)",
+    status: "approved",
+    createdAt: "2026-01-07T00:00:00.000Z"
+  }
+];
+

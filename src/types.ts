@@ -18,9 +18,9 @@ export interface JourneyMilestone {
     lat?: number;
     lng?: number;
   };
-  summary?: string; // AI summarized short version for students
-  reflection?: string; // AI generated reflection question
-  kioskAudio?: string; // AI generated 60s kiosk audio script
+  summary?: string; // Tóm tắt ngắn gọn cho học sinh, sinh viên
+  reflection?: string; // Câu hỏi suy ngẫm sâu sắc
+  kioskAudio?: string; // Kịch bản thuyết minh kiosk 60s
   draftSummary?: string;
   draftReflection?: string;
   draftKioskAudio?: string;
@@ -40,11 +40,11 @@ export interface OutstandingWork {
   mainContent: string;
   historicalValue: string;
   ideologicalValue: string;
-  reflectionQuestions?: string; // AI or pre-authored reflection questions
+  reflectionQuestions?: string; // Câu hỏi thảo luận và suy ngẫm thực tế
   image: string;
   stbookLink?: string; // Link đọc sách điện tử chính thức tại stbook.vn
-  summary?: string; // AI summarized short version for students
-  kioskAudio?: string; // AI generated 60s kiosk audio script
+  summary?: string; // Tóm tắt ngắn gọn cho học sinh, sinh viên
+  kioskAudio?: string; // Kịch bản thuyết minh kiosk 60s
   draftSummary?: string;
   draftReflection?: string;
   draftKioskAudio?: string;
@@ -106,3 +106,15 @@ export interface VideoItem {
   createdAt: string;
   status: 'approved' | 'draft';
 }
+
+export interface GalleryTimelineItem {
+  id: string;
+  year: string; // e.g., "1890", "1911", "1920", "1945", "1950", "1969"
+  title: string;
+  description: string;
+  imageUrl: string;
+  period: string; // e.g., "Thời niên thiếu (1890 - 1911)", "Tìm đường cứu nước (1911 - 1920)", "Hoạt động quốc tế (1920 - 1941)", "Kháng chiến & Độc lập (1941 - 1954)", "Xây dựng Tổ quốc (1954 - 1969)"
+  status: 'approved' | 'draft';
+  createdAt: string;
+}
+

@@ -24,7 +24,7 @@ function AppContent() {
         id="app-container" 
         className={`min-h-screen flex flex-col font-sans transition-colors duration-300 overflow-x-hidden ${
           theme === 'light'
-            ? 'bg-[#f7f5f0] text-[#0e2238] selection:bg-[#C41E3A] selection:text-white'
+            ? 'bg-[#FAF6F0] text-[#0e2238] selection:bg-[#C41E3A] selection:text-white'
             : 'bg-[#001020] text-white selection:bg-[#D4AF37] selection:text-[#001529]'
         }`}
       >

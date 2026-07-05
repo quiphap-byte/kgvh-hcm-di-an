@@ -1,6 +1,6 @@
 {
   "name": "Không gian Văn hoá Hồ Chí Minh số",
-  "description": "Ứng dụng bảo tàng tương tác giới thiệu di sản Chủ tịch Hồ Chí Minh tích hợp trí tuệ nhân tạo Gemini.",
+  "description": "Ứng dụng bảo tàng tương tác giới thiệu di sản, hành trình bôn ba và các tác phẩm tiêu biểu của Chủ tịch Hồ Chí Minh.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -281,46 +281,41 @@ export default function HomePage() {
       <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
         
         {/* Upper Dashboard: Live Clock & Date Controls */}
-        <div className={`border rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden transition-all duration-500 mb-8 ${
+        <div className={`border rounded-[2rem] p-4 sm:p-5 relative overflow-hidden transition-all duration-500 mb-8 ${
           isLight
-            ? 'bg-white border-amber-500/20 shadow-amber-900/5'
-            : 'bg-gradient-to-b from-[#001c38] to-[#000d1a] border border-[#D4AF37]/25'
+            ? 'bg-[#FCFBF7] border-amber-500/15 shadow-sm shadow-amber-900/5'
+            : 'bg-gradient-to-b from-[#001c38]/90 to-[#000d1a]/90 border border-white/10 shadow-2xl'
         }`}>
-          {/* Decorative Corner Star Emblem */}
-          <div className={`absolute top-0 right-0 w-32 h-32 opacity-5 pointer-events-none bg-contain bg-no-repeat rotate-12 transition-all ${
-            isLight ? 'text-red-600' : 'text-[#D4AF37]'
-          }`}></div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
             {/* Live Clock & Calendar Widget (Left Side) */}
-            <div className="lg:col-span-7 flex flex-col md:flex-row items-center gap-4 text-center md:text-left justify-center md:justify-start">
-              <div className={`p-4 rounded-2xl flex items-center justify-center border transition-all ${
-                isLight ? 'bg-amber-50/50 border-amber-300/30' : 'bg-black/35 border-white/5'
+            <div className="flex items-center gap-3.5 justify-start">
+              <div className={`w-12 h-12 rounded-full flex items-center justify-center border transition-all ${
+                isLight ? 'bg-[#FFFDF0] border-amber-500/20' : 'bg-black/35 border-white/5'
               }`}>
-                <Clock className={`animate-spin-slow ${isLight ? 'text-[#C41E3A]' : 'text-[#D4AF37]'}`} size={32} />
+                <Clock className={`animate-spin-slow ${isLight ? 'text-[#C41E3A]' : 'text-[#D4AF37]'}`} size={24} />
               </div>
-              <div>
-                <div className="flex flex-col md:flex-row items-center gap-3">
-                  <span className={`text-2xl sm:text-3xl font-bold tracking-tight font-mono ${
-                    isLight ? 'text-[#C41E3A]' : 'text-[#D4AF37] drop-shadow-[0_0_12px_rgba(212,175,55,0.2)]'
-                  }`}>
-                    {currentTime.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-                  </span>
-                </div>
-                <p className={`text-sm mt-1 font-extrabold ${isLight ? 'text-slate-700' : 'text-white/80'}`}>
+              <div className="space-y-0.5">
+                <span className={`text-2xl sm:text-3xl font-black tracking-tight font-sans block ${
+                  isLight ? 'text-[#C41E3A]' : 'text-[#D4AF37] drop-shadow-[0_0_12px_rgba(212,175,55,0.2)]'
+                }`}>
+                  {currentTime.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                </span>
+                <p className={`text-[11px] sm:text-xs font-bold leading-none ${isLight ? 'text-slate-600' : 'text-white/60'}`}>
                   {getVietnameseDateStr(selectedDay, selectedMonth)}
                 </p>
               </div>
             </div>
 
             {/* Date Chronology Navigation Picker (Right Side) */}
-            <div className="lg:col-span-5 flex flex-wrap items-center justify-center lg:justify-end gap-2">
-              <div className="flex gap-1.5 mr-2">
+            <div className="flex flex-wrap items-center gap-2 self-start lg:self-center">
+              <div className="flex items-center gap-1.5">
                 <select
                   value={selectedDay}
                   onChange={(e) => { setSelectedDay(parseInt(e.target.value, 10)); }}
-                  className={`border rounded-xl py-2 px-3 text-xs font-black outline-none cursor-pointer ${
-                    isLight ? 'bg-white border-stone-300 text-slate-800' : 'bg-[#001020] border border-white/15 text-white'
+                  className={`border rounded-xl py-2 px-3 text-xs font-bold outline-none cursor-pointer transition-all ${
+                    isLight 
+                      ? 'bg-white border-stone-200 text-slate-800 focus:border-[#C41E3A]/40' 
+                      : 'bg-[#001020] border border-white/15 text-white focus:border-[#D4AF37]/40'
                   }`}
                 >
                   {Array.from({ length: new Date(2026, selectedMonth, 0).getDate() }, (_, i) => i + 1).map(d => (
@@ -331,8 +326,10 @@ export default function HomePage() {
                 <select
                   value={selectedMonth}
                   onChange={(e) => { setSelectedMonth(parseInt(e.target.value, 10)); setSelectedDay(1); }}
-                  className={`border rounded-xl py-2 px-3 text-xs font-black outline-none cursor-pointer ${
-                    isLight ? 'bg-white border-stone-300 text-slate-800' : 'bg-[#001020] border border-white/15 text-white'
+                  className={`border rounded-xl py-2 px-3 text-xs font-bold outline-none cursor-pointer transition-all ${
+                    isLight 
+                      ? 'bg-white border-stone-200 text-slate-800 focus:border-[#C41E3A]/40' 
+                      : 'bg-[#001020] border border-white/15 text-white focus:border-[#D4AF37]/40'
                   }`}
                 >
                   {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
@@ -341,42 +338,44 @@ export default function HomePage() {
                 </select>
               </div>
 
-              <button
-                onClick={handlePrevDay}
-                className={`p-2.5 rounded-xl border transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-1 cursor-pointer text-xs font-bold ${
-                  isLight 
-                    ? 'bg-stone-100 hover:bg-stone-200 text-slate-800 border-stone-300' 
-                    : 'bg-white/5 border border-white/10 text-white hover:bg-white/10'
-                }`}
-                title="Quay lại ngày trước"
-              >
-                <ChevronLeft size={16} />
-                <span>Trước</span>
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={handlePrevDay}
+                  className={`px-3 py-2 rounded-xl border transition-all text-xs font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                    isLight 
+                      ? 'bg-white hover:bg-stone-50 text-slate-700 border-stone-200' 
+                      : 'bg-white/5 border border-white/10 text-white hover:bg-white/10'
+                  }`}
+                  title="Quay lại ngày trước"
+                >
+                  <ChevronLeft size={14} />
+                  <span>Trước</span>
+                </button>
 
-              <button
-                onClick={handleGoToToday}
-                className={`px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all hover:scale-105 cursor-pointer flex items-center gap-1.5 ${
-                  isLight
-                    ? 'bg-[#C41E3A] text-white shadow-md hover:bg-[#A31830]'
-                    : 'bg-[#D4AF37] text-[#001020] shadow-lg hover:bg-[#ffe180]'
-                }`}
-              >
-                <span>Nay</span>
-              </button>
+                <button
+                  onClick={handleGoToToday}
+                  className={`px-4 py-2 rounded-xl font-black text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center ${
+                    isLight
+                      ? 'bg-[#C41E3A] text-white hover:bg-[#A31830] shadow-sm'
+                      : 'bg-[#D4AF37] text-[#001020] hover:bg-[#ffe180] shadow-md'
+                  }`}
+                >
+                  <span>NAY</span>
+                </button>
 
-              <button
-                onClick={handleNextDay}
-                className={`p-2.5 rounded-xl border transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-1 cursor-pointer text-xs font-bold ${
-                  isLight 
-                    ? 'bg-stone-100 hover:bg-stone-200 text-slate-800 border-stone-300' 
-                    : 'bg-white/5 border border-white/10 text-white hover:bg-white/10'
-                }`}
-                title="Tiến sang ngày sau"
-              >
-                <span>Sau</span>
-                <ChevronRight size={16} />
-              </button>
+                <button
+                  onClick={handleNextDay}
+                  className={`px-3 py-2 rounded-xl border transition-all text-xs font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                    isLight 
+                      ? 'bg-white hover:bg-stone-50 text-slate-700 border-stone-200' 
+                      : 'bg-white/5 border border-white/10 text-white hover:bg-white/10'
+                  }`}
+                  title="Tiến sang ngày sau"
+                >
+                  <span>Sau</span>
+                  <ChevronRight size={14} />
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -390,7 +389,7 @@ export default function HomePage() {
               id: `placeholder-${selectedDay}-${selectedMonth}`,
               day: selectedDay,
               month: selectedMonth,
-              title: `Danh ngôn Hồ Chí Minh`,
+              title: `Lời dạy của Chủ tịch Hồ Chí Minh`,
               event: `Ngày ${selectedDay} tháng ${selectedMonth} trong cuộc hành trình cách mạng vĩ đại của đất nước. Từng mốc thời gian trôi qua, những lời dạy và tư tưởng của Chủ tịch Hồ Chí Minh vẫn giữ nguyên giá trị lý luận và thực tiễn sâu sắc, là ngọn đuốc soi đường cho các thế hệ trẻ noi theo và rèn luyện bản lĩnh chính trị.`,
               quote: fallbackQuote,
               imageUrl: fallbackPhoto.url,
@@ -399,9 +398,9 @@ export default function HomePage() {
             };
 
             return (
-              <div className={`border rounded-[2.5rem] p-6 sm:p-8 shadow-2xl transition-all ${
+              <div className={`border rounded-[2.5rem] p-6 sm:p-8 lg:p-10 shadow-xl transition-all ${
                 isLight 
-                  ? 'bg-white border-amber-500/20 shadow-md shadow-amber-900/5' 
+                  ? 'bg-white border-amber-500/15 shadow-md shadow-amber-900/5' 
                   : 'bg-gradient-to-b from-[#002244] to-[#001020] border border-white/10'
               }`}>
                 
@@ -409,8 +408,8 @@ export default function HomePage() {
                   
                   {/* Left Column: Event Image (5 cols) */}
                   <div className="lg:col-span-5 flex flex-col items-center w-full">
-                    <div className={`relative rounded-[2rem] overflow-hidden border transition-all duration-500 w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-none aspect-[4/5] shadow-xl ${
-                      isLight ? 'bg-white border-amber-500/25 shadow-amber-900/5' : 'bg-[#001020] border border-[#D4AF37]/30'
+                    <div className={`relative rounded-[2rem] overflow-hidden border transition-all duration-500 w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-none aspect-[4/5] shadow-lg ${
+                      isLight ? 'bg-stone-50 border-amber-500/15' : 'bg-[#001020] border border-[#D4AF37]/20'
                     }`}>
                       <img
                         src={displayEvent.imageUrl || currentPhoto.url}
@@ -419,34 +418,34 @@ export default function HomePage() {
                         className="w-full h-full object-cover transition-all duration-700"
                       />
                       {/* Top-left Overlay Badge */}
-                      <div className="absolute top-5 left-5 z-10">
-                        <span className="bg-[#C41E3A] text-white text-[10px] sm:text-xs font-black px-3.5 py-1.5 rounded-xl tracking-wider shadow-lg uppercase">
+                      <div className="absolute top-4 left-4 z-10">
+                        <span className="bg-[#C41E3A] text-white text-[9px] font-black px-3.5 py-1.5 rounded-full tracking-wider shadow-md uppercase">
                           Ảnh tư liệu lịch sử
                         </span>
                       </div>
                     </div>
                     
                     {/* Image Caption below */}
-                    <div className="text-center mt-5 px-2 w-full">
-                      <h4 className="text-sm sm:text-base font-bold text-[#C41E3A] dark:text-[#D4AF37] leading-snug">
-                        {displayEvent.imageCaption || currentPhoto.caption}
+                    <div className="text-center mt-4 px-2 w-full">
+                      <h4 className="text-xs sm:text-sm font-black text-[#C41E3A] leading-snug">
+                        {displayEvent.imageCaption || "Chân dung Chủ tịch Hồ Chí Minh vĩ đại - Vị cha già kính yêu của dân tộc"}
                       </h4>
-                      <p className={`text-[11px] sm:text-xs mt-1.5 italic ${isLight ? 'text-slate-500' : 'text-white/40'}`}>
-                        {displayEvent.title}
+                      <p className={`text-[10px] sm:text-[11px] mt-1.5 italic ${isLight ? 'text-slate-400' : 'text-white/40'}`}>
+                        Lời dạy của Chủ tịch Hồ Chí Minh
                       </p>
                     </div>
                   </div>
 
                   {/* Right Column: Historical details, quote, reflection (7 cols) */}
-                  <div className="lg:col-span-7 space-y-6">
+                  <div className="lg:col-span-7 space-y-5">
                     <div>
                       {/* Header row with date and red calendar badge */}
                       <div className="flex items-start justify-between gap-4">
-                        <div className="space-y-1.5 flex-1">
-                          <span className="text-[#C41E3A] dark:text-[#D4AF37] text-xs font-black tracking-widest uppercase block">
+                        <div className="space-y-1 flex-1">
+                          <span className="text-[#C41E3A] text-[10px] font-black tracking-widest uppercase block">
                             KỶ NIỆM NGÀY: {selectedDay} THÁNG {selectedMonth}
                           </span>
-                          <h3 className={`font-serif font-black text-2xl sm:text-3xl lg:text-4xl tracking-tight leading-tight ${
+                          <h3 className={`font-serif font-black text-xl sm:text-2xl lg:text-3xl tracking-tight leading-tight ${
                             isLight ? 'text-[#002447]' : 'text-white'
                           }`}>
                             {displayEvent.title}
@@ -454,27 +453,27 @@ export default function HomePage() {
                         </div>
 
                         {/* Beautiful Red Calendar Badge on the right */}
-                        <div className="bg-[#C41E3A] text-white py-3 px-4 rounded-[1.25rem] sm:rounded-[1.75rem] shadow-xl w-16 sm:w-20 text-center flex flex-col justify-center items-center flex-shrink-0 relative border-b-4 border-[#851224] transition-transform hover:scale-105">
-                          <span className="text-2xl sm:text-3xl font-sans font-black tracking-tighter leading-none">
+                        <div className="bg-[#C41E3A] text-white py-2.5 px-3 rounded-[1.25rem] shadow-md w-14 sm:w-16 text-center flex flex-col justify-center items-center flex-shrink-0 relative border-b-4 border-[#851224] hover:scale-105 transition-transform">
+                          <span className="text-xl sm:text-2xl font-sans font-black tracking-tight leading-none">
                             {selectedDay}
                           </span>
-                          <span className="text-[8px] sm:text-[9px] tracking-widest uppercase font-black opacity-90 block mt-1.5 leading-none whitespace-nowrap">
+                          <span className="text-[7px] tracking-wider uppercase font-black opacity-90 block mt-1 leading-none whitespace-nowrap">
                             THÁNG {selectedMonth}
                           </span>
                         </div>
                       </div>
 
                       {/* Thin dashed divider line */}
-                      <div className="border-b border-dashed border-stone-200 dark:border-white/10 my-4 sm:my-5"></div>
+                      <div className="border-b border-dotted border-stone-200 dark:border-white/10 my-4 sm:my-5"></div>
 
                       {/* "CHI TIẾT SỰ KIỆN LỊCH SỬ" label */}
-                      <span className="text-[#C41E3A] dark:text-[#D4AF37] text-xs font-black tracking-widest block uppercase mb-3">
+                      <span className="text-[#C41E3A] text-[10px] font-black tracking-widest block uppercase mb-3">
                         CHI TIẾT SỰ KIỆN LỊCH SỬ
                       </span>
 
                       {/* Narration Description inside clean box */}
-                      <div className={`border rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-6 shadow-sm transition-all mb-5 ${
-                        isLight ? 'bg-white border-stone-200 text-slate-800' : 'bg-white/5 border-white/5 text-white/90'
+                      <div className={`border rounded-2xl p-5 shadow-sm transition-all mb-4 ${
+                        isLight ? 'bg-white border-stone-200 text-slate-800 shadow-sm' : 'bg-white/5 border-white/5 text-white/90'
                       }`}>
                         <p className="text-xs sm:text-sm leading-relaxed text-justify font-medium">
                           {displayEvent.event}
@@ -483,38 +482,24 @@ export default function HomePage() {
 
                       {/* Bác's Outstanding Quote Callout if exists */}
                       {displayEvent.quote && (
-                        <div className={`p-5 sm:p-6 rounded-[1.5rem] sm:rounded-[2rem] border relative overflow-hidden shadow-inner transition-all ${
-                          isLight 
-                            ? 'bg-amber-50/30 border-amber-500/20 shadow-stone-100' 
-                            : 'bg-gradient-to-r from-[#D4AF37]/5 to-[#D4AF37]/0 border-[#D4AF37]/20 shadow-black/20'
-                        }`}>
+                        <div className="p-5 rounded-2xl border relative overflow-hidden transition-all bg-[#FFFDF5] border-amber-500/25 shadow-sm mb-4">
                           {/* Large open quotation mark */}
-                          <span className={`text-6xl font-serif absolute -top-2 -left-2 select-none opacity-15 ${
-                            isLight ? 'text-[#C41E3A]' : 'text-[#D4AF37]'
-                          }`}>“</span>
+                          <span className="text-5xl font-serif absolute -top-1 -left-1 select-none opacity-10 text-[#C41E3A]">“</span>
                           
-                          <p className={`text-xs sm:text-sm italic font-extrabold relative z-10 pl-6 leading-relaxed ${
-                            isLight ? 'text-slate-800' : 'text-yellow-100/95'
-                          }`}>
+                          <p className="text-xs sm:text-sm italic font-black relative z-10 pl-4 leading-relaxed text-slate-800">
                             {displayEvent.quote}
                           </p>
-                          <p className={`text-[9px] text-right mt-3 font-black tracking-widest uppercase ${
-                            isLight ? 'text-slate-600' : 'text-[#D4AF37]/75'
-                          }`}>
+                          <p className="text-[9px] text-right mt-2.5 font-black tracking-widest uppercase text-slate-500">
                             — CHỦ TỊCH HỒ CHÍ MINH
                           </p>
                         </div>
                       )}
 
-                      {/* Suggested Reflection */}
+                      {/* Suggested Reflection with Red border-l */}
                       {displayEvent.reflection && (
-                        <div className={`border-l-4 p-4 rounded-r-2xl mt-5 ${
-                          isLight ? 'bg-stone-100/80 border-[#C41E3A]' : 'bg-[#D4AF37]/5 border-[#D4AF37]/40'
-                        }`}>
-                          <span className={`text-[9px] uppercase font-black tracking-widest block mb-1 ${
-                            isLight ? 'text-[#C41E3A]' : 'text-[#D4AF37]'
-                          }`}>
-                            Gợi ý suy ngẫm cho tuổi trẻ
+                        <div className="border-l-4 border-[#C41E3A] pl-3.5 space-y-1.5 mt-2">
+                          <span className="text-[10px] uppercase font-black tracking-widest block text-[#C41E3A]">
+                            GỢI Ý SUY NGẪM CHO TUỔI TRẺ
                           </span>
                           <p className={`text-xs sm:text-sm italic leading-relaxed text-justify ${
                             isLight ? 'text-slate-700 font-medium' : 'text-white/70'
@@ -537,12 +522,12 @@ export default function HomePage() {
                           setCopied(true);
                           setTimeout(() => setCopied(false), 2000);
                         }}
-                        className={`px-5 py-3 rounded-xl text-xs font-black tracking-wider uppercase transition-all flex items-center gap-2 cursor-pointer ${
+                        className={`px-5 py-3 rounded-xl text-xs font-black tracking-wider uppercase transition-all flex items-center gap-2 cursor-pointer shadow-sm ${
                           copied
-                            ? 'bg-green-600 text-white shadow-sm'
+                            ? 'bg-green-600 text-white'
                             : isLight
-                              ? 'bg-[#C41E3A] hover:bg-[#9E1B32] text-white shadow-sm'
-                              : 'bg-[#D4AF37] text-[#001529] hover:bg-[#ffe180] shadow-sm font-extrabold'
+                              ? 'bg-[#C41E3A] hover:bg-[#9E1B32] text-white'
+                              : 'bg-[#D4AF37] text-[#001529] hover:bg-[#ffe180]'
                         }`}
                       >
                         {copied ? <Check size={16} /> : <Copy size={16} />}
@@ -552,10 +537,10 @@ export default function HomePage() {
                       {/* Dynamic explore button inside panel */}
                       <button
                         onClick={handleRandomExplore}
-                        className={`px-5 py-3 border rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                        className={`px-5 py-3 border rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm ${
                           isLight
-                            ? 'bg-amber-100/50 hover:bg-amber-100 text-[#C41E3A] border-amber-300'
-                            : 'bg-[#D4AF37]/10 hover:bg-[#D4AF37]/25 text-[#D4AF37] border border-[#D4AF37]/40'
+                            ? 'bg-white hover:bg-amber-50/50 text-[#C41E3A] border-amber-300'
+                            : 'bg-transparent hover:bg-white/5 text-[#D4AF37] border border-[#D4AF37]'
                         }`}
                       >
                         <RefreshCw size={14} className="animate-spin" style={{ animationDuration: '4s' }} />
@@ -594,7 +579,7 @@ export default function HomePage() {
         {/* Card 1: Journey */}
         <div className={`group relative border rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 shadow-xl ${
           isLight
-            ? 'bg-white border-amber-500/20 hover:border-[#C41E3A]/40 hover:shadow-amber-900/5'
+            ? 'bg-[#FCFBF7] border-amber-500/20 hover:border-[#C41E3A]/40 hover:shadow-amber-900/5'
             : 'bg-gradient-to-b from-[#00284d] to-[#001529] border border-white/10 hover:border-[#D4AF37]/50'
         }`}>
           <div className={`absolute top-4 right-6 text-5xl font-black font-serif transition-colors ${
@@ -633,7 +618,7 @@ export default function HomePage() {
         {/* Card 2: Works */}
         <div className={`group relative border rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 shadow-xl ${
           isLight
-            ? 'bg-white border-amber-500/20 hover:border-[#C41E3A]/40 hover:shadow-amber-900/5'
+            ? 'bg-[#FCFBF7] border-amber-500/20 hover:border-[#C41E3A]/40 hover:shadow-amber-900/5'
             : 'bg-gradient-to-b from-[#00284d] to-[#001529] border border-white/10 hover:border-[#D4AF37]/50'
         }`}>
           <div className={`absolute top-4 right-6 text-5xl font-black font-serif transition-colors ${
@@ -653,14 +638,14 @@ export default function HomePage() {
             <p className={`text-xs sm:text-sm leading-relaxed text-justify mb-6 transition-colors ${
               isLight ? 'text-slate-700 font-medium' : 'text-white/50'
             }`}>
-              Kho tàng chính luận bất hủ, các tập thơ cách mạng thiêng liêng và di chúc lịch sử được số hóa hoàn toàn. Tích hợp AI thông minh để phân tích và tóm tắt sâu sắc.
+              Kho tàng chính luận bất hủ, các tập thơ cách mạng thiêng liêng và di chúc lịch sử được số hóa hoàn toàn. Hỗ trợ thuyết minh âm thanh tự động và chế độ đọc bảo vệ mắt tiện lợi.
             </p>
           </div>
           <button
             onClick={() => navigate('/works')}
             className={`w-full py-3.5 font-bold rounded-xl text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${
               isLight
-                ? 'border-[#C41E3A] text-[#C41E3A] hover:bg-[#C41E3A]/10 bg-white shadow-sm'
+                ? 'border-[#C41E3A] text-[#C41E3A] hover:bg-[#C41E3A]/10 bg-[#FCFBF7] shadow-sm'
                 : 'border-[#D4AF37] text-[#D4AF37] hover:bg-[#D4AF37]/10 bg-transparent'
             }`}
           >
@@ -672,7 +657,7 @@ export default function HomePage() {
         {/* Card 3: Events */}
         <div className={`group relative border rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 shadow-xl ${
           isLight
-            ? 'bg-white border-amber-500/20 hover:border-[#C41E3A]/40 hover:shadow-amber-900/5'
+            ? 'bg-[#FCFBF7] border-amber-500/20 hover:border-[#C41E3A]/40 hover:shadow-amber-900/5'
             : 'bg-gradient-to-b from-[#00284d] to-[#001529] border border-white/10 hover:border-[#D4AF37]/50'
         }`}>
           <div className={`absolute top-4 right-6 text-5xl font-black font-serif transition-colors ${
@@ -699,7 +684,7 @@ export default function HomePage() {
             onClick={() => navigate('/events')}
             className={`w-full py-3.5 font-bold rounded-xl text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${
               isLight
-                ? 'border-[#C41E3A] text-[#C41E3A] hover:bg-[#C41E3A]/10 bg-white shadow-sm'
+                ? 'border-[#C41E3A] text-[#C41E3A] hover:bg-[#C41E3A]/10 bg-[#FCFBF7] shadow-sm'
                 : 'border-[#D4AF37] text-[#D4AF37] hover:bg-[#D4AF37]/10 bg-transparent'
             }`}
           >

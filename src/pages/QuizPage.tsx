@@ -4,6 +4,8 @@ import { getQuizzes, saveScore, unlockBadge } from '../data/db';
 import { QuizQuestion, Badge } from '../types';
 import { HelpCircle, Award, CheckCircle2, XCircle, ArrowRight, RotateCcw, Trophy, BookOpen, Compass, Calendar, AlertCircle, Sparkles } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import confetti from 'canvas-confetti';
+import { playCorrectSound, playIncorrectSound, playTrophySound } from '../utils/audio';
 
 export default function QuizPage() {
   const navigate = useNavigate();
@@ -23,6 +25,7 @@ export default function QuizPage() {
   const [score, setScore] = useState<number>(0);
   const [quizComplete, setQuizComplete] = useState<boolean>(false);
   const [unlockedBadges, setUnlockedBadges] = useState<Badge[]>([]);
+  const [shakeOptionId, setShakeOptionId] = useState<number | null>(null);
 
   const isLight = theme === 'light';
 
@@ -66,6 +69,16 @@ export default function QuizPage() {
     const isCorrect = selectedOption === questions[currentIndex].correctAnswer;
     if (isCorrect) {
       setScore(prev => prev + 1);
+      playCorrectSound();
+      confetti({
+        particleCount: 60,
+        spread: 45,
+        origin: { y: 0.85 }
+      });
+    } else {
+      playIncorrectSound();
+      setShakeOptionId(selectedOption);
+      setTimeout(() => setShakeOptionId(null), 500);
     }
   };
 
@@ -84,6 +97,38 @@ export default function QuizPage() {
     
     // 1. Save score to Local Storage
     saveScore(selectedCategory, score);
+
+    // Dynamic celebration based on final score
+    if (score >= 4) {
+      playTrophySound();
+      
+      const duration = 2.5 * 1000;
+      const end = Date.now() + duration;
+
+      const interval = setInterval(() => {
+        if (Date.now() > end) {
+          return clearInterval(interval);
+        }
+        confetti({
+          particleCount: 40,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0, y: 0.8 },
+          zIndex: 1000
+        });
+        confetti({
+          particleCount: 40,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1, y: 0.8 },
+          zIndex: 1000
+        });
+      }, 150);
+    } else if (score > 0) {
+      playCorrectSound();
+    } else {
+      playIncorrectSound();
+    }
 
     // 2. Unlock badge if perfect score of 5/5
     if (score === questions.length && questions.length > 0) {
@@ -127,7 +172,7 @@ export default function QuizPage() {
         {/* Step 1: Selection screen before starting */}
         {!started && (
           <div className={`border rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden transition-all duration-300 ${
-            isLight ? 'bg-white border-amber-500/25 shadow-amber-900/5' : 'bg-[#001c38]/90 border border-[#D4AF37]/30'
+            isLight ? 'bg-[#FCFBF7] border-amber-500/25 shadow-amber-900/5' : 'bg-[#001c38]/90 border border-[#D4AF37]/30'
           }`}>
             <div className="absolute -top-12 -left-12 w-24 h-24 bg-[#D4AF37] opacity-10 rounded-full blur-xl pointer-events-none"></div>
 
@@ -166,7 +211,7 @@ export default function QuizPage() {
                           ? 'bg-amber-50 border-[#C41E3A] text-[#C41E3A] shadow-md'
                           : 'bg-gradient-to-b from-[#C41E3A]/20 to-[#001529] border-[#C41E3A] shadow-lg shadow-red-950/40 text-white'
                         : isLight
-                          ? 'bg-white hover:bg-stone-50 border-stone-200 text-slate-700'
+                          ? 'bg-[#FCFBF7] hover:bg-stone-50 border-stone-200 text-slate-700'
                           : 'bg-white/5 border-white/10 hover:bg-white/10 text-white/80'
                     }`}
                   >
@@ -185,7 +230,7 @@ export default function QuizPage() {
                           ? 'bg-amber-50 border-[#C41E3A] text-[#C41E3A] shadow-md'
                           : 'bg-gradient-to-b from-[#C41E3A]/20 to-[#001529] border-[#C41E3A] shadow-lg shadow-red-950/40 text-white'
                         : isLight
-                          ? 'bg-white hover:bg-stone-50 border-stone-200 text-slate-700'
+                          ? 'bg-[#FCFBF7] hover:bg-stone-50 border-stone-200 text-slate-700'
                           : 'bg-white/5 border-white/10 hover:bg-white/10 text-white/80'
                     }`}
                   >
@@ -204,7 +249,7 @@ export default function QuizPage() {
                           ? 'bg-amber-50 border-[#C41E3A] text-[#C41E3A] shadow-md'
                           : 'bg-gradient-to-b from-[#C41E3A]/20 to-[#001529] border-[#C41E3A] shadow-lg shadow-red-950/40 text-white'
                         : isLight
-                          ? 'bg-white hover:bg-stone-50 border-stone-200 text-slate-700'
+                          ? 'bg-[#FCFBF7] hover:bg-stone-50 border-stone-200 text-slate-700'
                           : 'bg-white/5 border-white/10 hover:bg-white/10 text-white/80'
                     }`}
                   >
@@ -243,7 +288,7 @@ export default function QuizPage() {
         {/* Step 2: Game Board screen (Active Game) */}
         {started && !quizComplete && questions.length > 0 && (
           <div className={`border rounded-3xl p-6 sm:p-8 shadow-2xl relative transition-all duration-300 ${
-            isLight ? 'bg-white border-amber-500/25 shadow-amber-900/5' : 'bg-[#001c38]/95 border border-white/10'
+            isLight ? 'bg-[#FCFBF7] border-amber-500/25 shadow-amber-900/5' : 'bg-[#001c38]/95 border border-white/10'
           }`}>
             
             {/* HUD Status Bar */}
@@ -303,12 +348,14 @@ export default function QuizPage() {
                   }
                 }
 
+                const isShaking = shakeOptionId === oIdx;
+
                 return (
                   <button
                     key={oIdx}
                     onClick={() => handleSelectOption(oIdx)}
                     disabled={answered}
-                    className={`w-full p-3.5 sm:p-4 rounded-2xl text-left border text-xs sm:text-sm transition-all flex items-center justify-between gap-3 cursor-pointer ${btnStyle}`}
+                    className={`w-full p-3.5 sm:p-4 rounded-2xl text-left border text-xs sm:text-sm transition-all flex items-center justify-between gap-3 cursor-pointer ${btnStyle} ${isShaking ? 'animate-shake border-red-500 ring-2 ring-red-500/20' : ''}`}
                   >
                     <span className="flex-1 pr-1">{opt}</span>
                     {answered && isCorrectAns && <CheckCircle2 size={16} className="text-green-500 flex-shrink-0" />}
@@ -369,7 +416,7 @@ export default function QuizPage() {
 
         {started && questions.length === 0 && (
           <div className={`border rounded-3xl p-8 text-center ${
-            isLight ? 'bg-white border-amber-500/25 shadow-md shadow-amber-900/5' : 'bg-[#001c38] border border-white/10'
+            isLight ? 'bg-[#FCFBF7] border-amber-500/25 shadow-md shadow-amber-900/5' : 'bg-[#001c38] border border-white/10'
           }`}>
             <AlertCircle className={`mx-auto mb-3 ${isLight ? 'text-[#C41E3A]' : 'text-[#D4AF37]'}`} size={48} />
             <h3 className={`text-lg font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>Chưa có câu hỏi cho chuyên đề này!</h3>
@@ -392,7 +439,7 @@ export default function QuizPage() {
         {/* Step 3: Complete & Results page */}
         {quizComplete && (
           <div className={`border rounded-3xl p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden transition-all duration-300 ${
-            isLight ? 'bg-white border-amber-500/25 shadow-amber-900/5' : 'bg-[#001c38]/95 border border-[#D4AF37]/30'
+            isLight ? 'bg-[#FCFBF7] border-amber-500/25 shadow-amber-900/5' : 'bg-[#001c38]/95 border border-[#D4AF37]/30'
           }`}>
             
             {/* Visual celebration particles banner */}
@@ -449,7 +496,7 @@ export default function QuizPage() {
                 onClick={handleRestart}
                 className={`px-6 py-3 border text-xs font-bold uppercase transition-all cursor-pointer flex items-center justify-center gap-1.5 rounded-xl ${
                   isLight
-                    ? 'bg-white hover:bg-stone-50 border-stone-200 text-slate-700 shadow-sm'
+                    ? 'bg-[#FCFBF7] hover:bg-stone-50 border-stone-200 text-slate-700 shadow-sm'
                     : 'bg-white/5 hover:bg-white/10 border border-white/10 text-white'
                 }`}
               >
