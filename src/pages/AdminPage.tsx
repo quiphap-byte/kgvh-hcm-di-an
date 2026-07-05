@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   getMilestones, saveMilestones, 
   getWorks, saveWorks, 
@@ -24,6 +24,32 @@ import { useTheme } from '../context/ThemeContext';
 export default function AdminPage() {
   const { theme } = useTheme();
   const isLight = theme === 'light';
+
+  // Authentication state
+  const [isAuthorized, setIsAuthorized] = useState<boolean>(() => {
+    return localStorage.getItem('hcm_admin_logged_in') === 'true';
+  });
+  const [usernameInput, setUsernameInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [loginError, setLoginError] = useState('');
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (usernameInput === 'admin' && passwordInput === 'Ph@pneo141161') {
+      setIsAuthorized(true);
+      localStorage.setItem('hcm_admin_logged_in', 'true');
+      setLoginError('');
+    } else {
+      setLoginError('Tài khoản hoặc mật khẩu không chính xác!');
+    }
+  };
+
+  const handleLogout = () => {
+    setIsAuthorized(false);
+    localStorage.removeItem('hcm_admin_logged_in');
+    setUsernameInput('');
+    setPasswordInput('');
+  };
 
   // Current tab
   const [activeTab, setActiveTab] = useState<'journey' | 'works' | 'events' | 'videos'>('journey');
@@ -460,6 +486,87 @@ export default function AdminPage() {
 
 
 
+  if (!isAuthorized) {
+    return (
+      <div className={`relative min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 transition-colors duration-300 ${
+        isLight ? 'text-slate-800' : 'text-white'
+      }`}>
+        <div className={`w-full max-w-md p-8 rounded-3xl border shadow-2xl transition-all duration-300 ${
+          isLight
+            ? 'bg-white border-amber-500/25 text-slate-800 shadow-stone-200/50'
+            : 'bg-[#001830] border-white/10 text-white shadow-black/80'
+        }`}>
+          <div className="flex flex-col items-center text-center mb-8">
+            <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-4 ${
+              isLight ? 'bg-red-50 border border-red-200' : 'bg-[#C41E3A]/20 border border-[#C41E3A]'
+            }`}>
+              <ShieldAlert className="text-[#C41E3A]" size={36} />
+            </div>
+            <h1 className="text-2xl font-serif font-black tracking-wide">Đăng nhập Quản trị</h1>
+            <p className={`text-xs mt-1.5 font-semibold ${isLight ? 'text-slate-500' : 'text-[#D4AF37]'}`}>
+              Không gian Văn hoá Hồ Chí Minh Số
+            </p>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-5">
+            {loginError && (
+              <div className="p-3.5 rounded-xl text-xs font-bold bg-red-500/10 border border-red-500/20 text-red-500 text-center">
+                ⚠ {loginError}
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label className={`text-[10px] font-extrabold uppercase tracking-wider ${isLight ? 'text-slate-500' : 'text-white/40'}`}>
+                Tài khoản quản trị (ID)
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Nhập tên đăng nhập..."
+                value={usernameInput}
+                onChange={(e) => setUsernameInput(e.target.value)}
+                className={`w-full p-3 rounded-xl text-xs sm:text-sm border outline-none transition-all ${
+                  isLight
+                    ? 'bg-stone-50 border-stone-200 text-slate-800 focus:border-[#C41E3A] focus:bg-white'
+                    : 'bg-[#001020] border-white/10 text-white focus:border-[#D4AF37]'
+                }`}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className={`text-[10px] font-extrabold uppercase tracking-wider ${isLight ? 'text-slate-500' : 'text-white/40'}`}>
+                Mật khẩu (Password)
+              </label>
+              <input
+                type="password"
+                required
+                placeholder="Nhập mật khẩu..."
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                className={`w-full p-3 rounded-xl text-xs sm:text-sm border outline-none transition-all ${
+                  isLight
+                    ? 'bg-stone-50 border-stone-200 text-slate-800 focus:border-[#C41E3A] focus:bg-white'
+                    : 'bg-[#001020] border-white/10 text-white focus:border-[#D4AF37]'
+                }`}
+              />
+            </div>
+
+            <button
+              type="submit"
+              className={`w-full py-3 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider cursor-pointer transition-all flex items-center justify-center gap-2 shadow-md ${
+                isLight
+                  ? 'bg-[#C41E3A] hover:bg-[#A31830] text-white shadow-[#C41E3A]/20'
+                  : 'bg-[#D4AF37] hover:bg-[#ffe180] text-[#001529] shadow-[#D4AF37]/10'
+              }`}
+            >
+              <span>Xác thực & Đăng nhập</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`relative min-h-screen pb-16 px-4 sm:px-6 lg:px-8 transition-colors duration-300 ${
       isLight ? 'text-slate-800' : 'text-white'
@@ -484,17 +591,31 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <button
-            onClick={handleResetData}
-            className={`px-5 py-3 rounded-xl text-xs font-bold uppercase flex items-center gap-2 transition-all cursor-pointer border ${
-              isLight
-                ? 'bg-stone-50 hover:bg-stone-100 border-stone-200 text-slate-700'
-                : 'bg-white/5 hover:bg-white/10 text-white border border-white/10 hover:border-[#D4AF37]/50'
-            }`}
-          >
-            <RefreshCw size={14} />
-            <span>Reset dữ liệu gốc</span>
-          </button>
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              onClick={handleResetData}
+              className={`px-5 py-3 rounded-xl text-xs font-bold uppercase flex items-center gap-2 transition-all cursor-pointer border ${
+                isLight
+                  ? 'bg-stone-50 hover:bg-stone-100 border-stone-200 text-slate-700'
+                  : 'bg-white/5 hover:bg-white/10 text-white border border-white/10 hover:border-[#D4AF37]/50'
+              }`}
+            >
+              <RefreshCw size={14} />
+              <span>Reset dữ liệu gốc</span>
+            </button>
+
+            <button
+              onClick={handleLogout}
+              className={`px-5 py-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer border ${
+                isLight
+                  ? 'bg-red-50 hover:bg-red-100 border-red-200 text-red-600'
+                  : 'bg-[#C41E3A]/10 hover:bg-[#C41E3A]/20 text-[#C41E3A] border-[#C41E3A]/25'
+              }`}
+            >
+              <X size={14} />
+              <span>Đăng xuất</span>
+            </button>
+          </div>
         </div>
 
         {feedbackMsg && (
